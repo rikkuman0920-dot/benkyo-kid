@@ -1,0 +1,10 @@
+{
+  "name": "毎日の勉強ノート",
+  "short_name": "勉強ノート",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#1f5f8b",
+  "lang": "ja"
+}
