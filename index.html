@@ -125,6 +125,9 @@ tr.now td.wk { font-weight: 700; color: var(--accent); }
 .bigword { font-family: var(--font-display); font-size: 1.8rem; font-weight: 900; color: var(--accent); overflow-wrap: anywhere; }
 .btn.warn { border-color: var(--pen); color: var(--pen); }
 .sheet.alert { border-color: var(--pen); border-width: 2px; }
+.sheet.testcall { border-color: var(--accent); border-width: 3px; background: var(--accent-soft, var(--paper)); }
+.btn.big { font-size: 1.15em; padding: 14px 22px; min-height: 56px; width: 100%; }
+.task-act { margin: -4px 0 10px 34px; }
 .choice.dunno { color: var(--muted); border-style: dashed; }
 .choice.picked { border-color: var(--accent); background: var(--accent-soft); }
 .found { font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: var(--pen); line-height: 1.4; }
@@ -2567,18 +2570,31 @@ function viewToday() {
       mathUnits(w).map(u => h("button", { class: "btn", onclick: () => go("practice", u === "review" ? "sq" : u) }, u === "review" ? "数学の練習問題" : UNITS[u].name)),
       w.eng.map(u => h("button", { class: "btn", onclick: () => go("practice", u === "review" ? "cond" : u) }, u === "review" ? "英語の練習問題" : UNITS[u].name)))));
   el.push(diagNotice());
+  const isSun = parse(day).getDay() === 0;
+  const testDone = state.tests[w.start];
+  // 日曜は上のほうに確認テストの枠を出す（点数を記録したら結果を出す）
+  if (isSun) el.push(testDone
+    ? h("section", { class: "sheet testcall" }, h("h2", null, "今週の確認テスト：" + testDone.score + " / 5"),
+        h("p", null, testDone.score === 5 ? "合格です。来週は次の単元に進みます。" : "来週も同じ単元を続けます。まちがえた問題を解き直しましょう。"))
+    : h("section", { class: "sheet testcall" }, h("h2", null, "今日は確認テストの日"),
+        h("p", null, mathNames(w) + "から5問・15分。アプリで解くと点数が記録され、来週の単元が決まります。"),
+        h("button", { class: "btn primary big", onclick: () => startTest(day) }, "確認テストを始める")));
   if (!dayOffset) el.push(feedbackCard());
   const list = h("section", { class: "sheet" }, h("h2", null, (dayOffset ? "この日" : "今日") + "のタスク" + (parse(day).getDay() === 6 ? "（塾の日）" : "")));
   tasks.forEach(t => {
     const id = "t-" + t.id;
+    // 確認テストは、点数がまだならチェックの代わりにテストを始める
+    const onchange = t.id === "test" && !testDone
+      ? e => { e.target.checked = false; startTest(day); }
+      : e => save({ checks: { [day]: { [t.id]: e.target.checked } } });
     list.append(h("div", { class: "task" + (checks[t.id] ? " done" : "") },
-      h("input", { type: "checkbox", id, checked: !!checks[t.id], onchange: e => save({ checks: { [day]: { [t.id]: e.target.checked } } }) }),
+      h("input", { type: "checkbox", id, checked: !!checks[t.id], onchange }),
       h("label", { for: id },
         h("span", null, h("span", { class: "name" }, t.name), h("span", { class: "min" }, t.min + "分")),
-        h("span", { class: "detail" }, t.detail))));
+        h("span", { class: "detail" }, t.id === "test" && !testDone ? "その週の単元から5問。下のボタン（またはチェック）で始まり、点数を記録するとチェックが付きます" : t.detail))));
+    if (t.id === "test" && !testDone) list.append(h("div", { class: "task-act" }, h("button", { class: "btn primary", onclick: () => startTest(day) }, "確認テストを始める")));
   });
   if (parse(day).getDay() === 6) list.append(h("p", { class: "note" }, "土曜日は塾の日です。家の数学はお休みして、塾の宿題を優先します。"));
-  if (parse(day).getDay() === 0) list.append(h("button", { class: "btn primary", onclick: () => startTest(day) }, "確認テストを始める"));
   el.push(list);
   el.push(h("section", { class: "sheet" }, h("h2", null, dayOffset ? "この日の練習問題" : "今日の練習問題"), plogLines(day, "まだ解いていません。")));
   el.push(h("p", { class: "status", id: "status" }, h("span", { class: "dot" + (statusOn ? " on" : "") }), statusMsg));
