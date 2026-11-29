@@ -47,6 +47,14 @@ def call(req):
     return data
 
 
+def detect_ext(im, raw):
+    """画像の種類から拡張子を決める（紙の写真は .jpg、計算欄の手書きは .png）"""
+    name = str(im.get("fileName", "")).lower()
+    if raw[:3] == bytes([0xFF, 0xD8, 0xFF]) or im.get("mimeType") == "image/jpeg" or name.endswith((".jpg", ".jpeg")):
+        return ".jpg"
+    return ".png"
+
+
 def pull(out):
     url, token = cfg()
     since = (datetime.datetime.utcnow() + datetime.timedelta(hours=9) - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
@@ -56,11 +64,14 @@ def pull(out):
     pend = []
     for im in data.get("pendingImages", []):
         b64 = im.pop("imageBase64", "")
-        name = "".join(ch for ch in str(im.get("eventId", "x")) if ch.isalnum() or ch in "_-") + ".png"
+        base = "".join(ch for ch in str(im.get("eventId", "x")) if ch.isalnum() or ch in "_-")
         if b64:
+            raw = base64.b64decode(b64)
+            name = base + detect_ext(im, raw)
             with open(os.path.join(out, "images", name), "wb") as f:
-                f.write(base64.b64decode(b64))
+                f.write(raw)
             im["imageFile"] = os.path.join("images", name)
+            im["photo"] = name.endswith(".jpg")
         pend.append(im)
     for key, val in (("events.json", data.get("events", [])), ("pending_images.json", pend),
                      ("requests.json", data.get("requests", [])), ("tag_overrides.json", data.get("tagOverrides", []))):
