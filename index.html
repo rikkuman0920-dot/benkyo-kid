@@ -128,6 +128,9 @@ tr.now td.wk { font-weight: 700; color: var(--accent); }
 .sheet.testcall { border-color: var(--accent); border-width: 3px; background: var(--accent-soft, var(--paper)); }
 .btn.big { font-size: 1.15em; padding: 14px 22px; min-height: 56px; width: 100%; }
 .task-act { margin: -4px 0 10px 34px; }
+.photo-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.photo-file { display: none; }
+.photo-prev { display: block; max-width: 100%; max-height: 240px; width: auto; height: auto; margin: 6px 0; border: 1px solid var(--line); border-radius: 6px; }
 .choice.dunno { color: var(--muted); border-style: dashed; }
 .choice.picked { border-color: var(--accent); background: var(--accent-soft); }
 .found { font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: var(--pen); line-height: 1.4; }
@@ -868,7 +871,7 @@ let state = { checks: {}, tests: {}, mistakes: {}, comments: {}, misses: {}, ver
 const LS = "benkyo-kid-v1";
 
 function lsLoad() { try { const v = localStorage.getItem(LS); if (v) state = Object.assign(state, JSON.parse(v)); } catch (e) {} if (!state.plogDev || typeof state.plogDev !== "object") state.plogDev = {}; }
-function lsSave() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) { setStatus("この端末に保存できませんでした（空き容量を確かめてください）", false); } }
+function lsSave() { if (!safePut(LS, JSON.stringify(state))) setStatus("この端末に保存できませんでした（空き容量を確かめてください）", false); }
 function merge(a, b) {
   for (const k of Object.keys(b)) {
     if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) { a[k] = merge(a[k] && typeof a[k] === "object" ? a[k] : {}, b[k]); }
@@ -1595,9 +1598,10 @@ function questionEl(qid, no, key, onAnswer, shift) {
       h("span", { class: "mark " + (chosen === 0 ? "ok" : "ng") }, chosen === 0 ? "○" : "×"),
       h("p", { class: "explain" }, q.e)));
     if (chosen !== 0 && math) box.append(aiView(key, qid, q, chosen, pads[key + "@" + ver]));
+    if (chosen !== 0 && math) box.append(photoBox(key, qid, q, chosen));
     if (chosen !== 0 && /^[pm]:/.test(key)) box.append(h("div", { class: "row" }, h("p", { class: "note" }, "くわしく聞きたいときは、Manabie TUTOR の「" + (UNITS[unitOf(qid)].subject === "英語" ? "英語" : "数学") + "」レンズでこの問題を撮って質問しよう（先に自分で考えてから）。"), h("button", { class: "btn", onclick: openManabie }, "使い方")));
     if (chosen !== 0 && !key.startsWith("t:")) box.append(h("div", { class: "row" },
-      h("button", { class: "btn", onclick: () => { delete answers[key]; delete aiRes[key]; render(); } }, "同じ難しさの別の問題"),
+      h("button", { class: "btn", onclick: () => { delete answers[key]; delete aiRes[key]; delete photoDraft[key]; delete imgSent[key]; render(); } }, "同じ難しさの別の問題"),
       missCount(unitOf(qid)) >= DIAG_AT && PATHS[unitOf(qid)] ? diagButton(unitOf(qid)) : null));
   }
   return math ? h("div", { class: "qrow" }, padFor(key + "@" + ver).el, box) : box;
@@ -1973,6 +1977,44 @@ function aiView(key, qid, q, chosen, p) {
     h("p", { class: "note" }, t.src === "check" ? "計算欄の式を見て付けた印です。" : "選んだ答えからの見立てです。"),
     imgSent[key] ? h("p", { class: "note" }, imgSent[key] === "sent" ? "計算欄のメモを、おうちに送ります。あとでアドバイスが届きます。" : "計算欄のメモは、この端末に残しました。") : null);
 }
+// 紙に書いた途中の式を、写真で送る（まちがえた数学の問題）
+const photoDraft = {}; // key → { dataUrl, err, busy }
+function photoBox(key, qid, q, chosen) {
+  const d = photoDraft[key] || {}, sent = imgSent[key];
+  const box = h("div", { class: "photo-box" });
+  const input = h("input", { type: "file", accept: "image/*", capture: "environment", class: "photo-file", "aria-label": "紙の式の写真" });
+  input.onchange = () => {
+    const f = input.files && input.files[0];
+    if (!f) return; // やめたときは何もしない
+    photoDraft[key] = { busy: true }; render();
+    compressPhotoFile(f).then(u => { photoDraft[key] = { dataUrl: u }; render(); })
+      .catch(() => { photoDraft[key] = { err: "写真が読みこめませんでした。もう一度撮ってみてください。" }; render(); });
+  };
+  const shoot = label => h("button", { class: "btn", onclick: () => { input.value = ""; input.click(); } }, label);
+  if (d.busy) { box.append(h("p", { class: "note" }, "写真を小さくしています…")); return box; }
+  if (!d.dataUrl && (sent === "photo_sent" || sent === "photo_kept")) {
+    box.append(h("p", { class: "note" }, d.err || (sent === "photo_sent" ? "紙の式の写真を、おうちに送ります。あとでアドバイスが届きます。" : "紙の式の写真は、この端末に残しました（同期の設定をすると送れます）。")),
+      h("div", { class: "row" }, shoot("📷 もう1枚送る")), input);
+    return box;
+  }
+  if (d.dataUrl) {
+    box.append(h("img", { class: "photo-prev", src: d.dataUrl, alt: "撮った紙の式" }),
+      h("p", { class: "note" }, "式が読めるか、顔や名前が写っていないかを確かめてね。"),
+      h("div", { class: "row" },
+        h("button", { class: "btn primary", onclick: () => {
+          const okq = enqueueImageData({ eventId: newId("e"), timestamp: new Date().toISOString(), date: ymd(new Date()), unit: unitOf(qid), qid, question: q.q, correct: q.c[0], chosen: q.c[chosen] }, d.dataUrl);
+          delete photoDraft[key];
+          if (okq) imgSent[key] = syncCfg().gasUrl ? "photo_sent" : "photo_kept"; else photoDraft[key] = { err: "写真を入れる場所がいっぱいでした。電波のあるところで「今すぐ同期」をしてから、もう一度送ってね。" };
+          render();
+        } }, "この写真を送る"),
+        shoot("撮りなおす"),
+        h("button", { class: "btn", onclick: () => { delete photoDraft[key]; render(); } }, "やめる")), input);
+    return box;
+  }
+  box.append(h("div", { class: "row" }, shoot("📷 紙の式を写真で送る")),
+    h("p", { class: "note" }, d.err || "紙のノートに書いた途中の式を撮って送れます。※ 顔・名前・学校名が写らないように、ノートだけ撮ろう。"), input);
+  return box;
+}
 // AI が見つけた基礎から、さらに前へさかのぼって確かめる
 function startDiagFrom(u, sk) {
   const all = PATHS[u] || [sk], i = all.indexOf(sk);
@@ -2080,9 +2122,23 @@ function viewRequest() {
   ];
 }
 /* ---------- おうちとの同期（親の Google スプレッドシート。合言葉は、この端末にだけ保存） ---------- */
-const LS_QUEUE = "benkyo-kid-queue-v1", LS_CFG = "benkyo-kid-cfg-v1", LS_IMG_QUEUE = "benkyo-kid-imgq-v1", IMG_MAX = 10;
+const LS_QUEUE = "benkyo-kid-queue-v1", LS_CFG = "benkyo-kid-cfg-v1", LS_IMG_QUEUE = "benkyo-kid-imgq-v1", IMG_MAX = 8;
+const IMG_BYTES_MAX = 2000000, PHOTO_MAX_SIDE = 1200, PHOTO_QUALITY = 0.78, PHOTO_MAX_CHARS = 450000;
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const rawPut = (k, v) => { try { localStorage.setItem(k, typeof v === "string" && k === LS ? v : JSON.stringify(v)); return true; } catch (e) { return false; } };
+// 勉強の記録が入らないときは、送信待ちの画像を古いものから外して入れなおす（記録を守る）
+function safePut(k, v) {
+  if (rawPut(k, v)) return true;
+  if (k === LS_IMG_QUEUE) return false;
+  const iq = lsGet(LS_IMG_QUEUE, []);
+  while (iq.length) {
+    iq.shift();
+    try { if (iq.length) localStorage.setItem(LS_IMG_QUEUE, JSON.stringify(iq)); else localStorage.removeItem(LS_IMG_QUEUE); } catch (e) {}
+    if (rawPut(k, v)) return true;
+  }
+  return false;
+}
+const lsPut = safePut;
 const syncCfg = () => lsGet(LS_CFG, {}) || {};
 const pj = (t, d) => { try { const v = typeof t === "string" ? JSON.parse(t) : t; return v == null ? d : v; } catch (e) { return d; } };
 const imgSent = {}; // 画面に出す「計算欄のメモを送ります」
@@ -2132,17 +2188,54 @@ function padToDataUrl(p) {
   padDraw(p, ctx, "#000", null);
   return c.toDataURL("image/png");
 }
-// 画像は10枚まで。入らないときは古いものから外し、勉強の記録を守る
+// 計算欄の手書き（PNG）を送る列に入れる
 function enqueueImage(meta, pad) {
   if (!hasInk(pad)) return false;
   let data = "";
   try { data = padToDataUrl(pad); } catch (e) { return false; }
+  return enqueueImageData(meta, data);
+}
+// 画像（PNG・JPEG）は8枚・合わせて200万文字まで。入らないときは古いものから外し、勉強の記録を守る
+function enqueueImageData(meta, dataUrl) {
+  if (!/^data:image\/(png|jpeg);base64,/.test(dataUrl || "")) return false;
   const q = lsGet(LS_IMG_QUEUE, []);
-  q.push(Object.assign({}, meta, { imageBase64: data }));
-  while (q.length > IMG_MAX) q.shift();
-  while (q.length && !lsPut(LS_IMG_QUEUE, q)) q.shift();
+  q.push(Object.assign({}, meta, { imageBase64: dataUrl }));
+  const size = () => q.reduce((n, x) => n + String(x.imageBase64 || "").length, 0);
+  while (q.length > IMG_MAX || (q.length > 1 && size() > IMG_BYTES_MAX)) q.shift();
+  while (q.length && !rawPut(LS_IMG_QUEUE, q)) q.shift();
   flushSoon();
-  return q.length > 0;
+  return q.length > 0 && q[q.length - 1].eventId === meta.eventId;
+}
+// 長い辺が maxSide に入る大きさ（大きくはしない）
+function fitSize(w, hh, maxSide) {
+  const r = Math.min(1, maxSide / Math.max(w, hh));
+  return { w: Math.max(1, Math.round(w * r)), h: Math.max(1, Math.round(hh * r)) };
+}
+// 写真を小さくして JPEG にする
+function compressPhotoFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || "image/")) return reject(new Error("not_image"));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const enc = (side, q) => {
+          const s = fitSize(img.naturalWidth || img.width, img.naturalHeight || img.height, side);
+          const c = document.createElement("canvas"); c.width = s.w; c.height = s.h;
+          const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, s.w, s.h); ctx.drawImage(img, 0, 0, s.w, s.h);
+          return c.toDataURL("image/jpeg", q);
+        };
+        let d = enc(PHOTO_MAX_SIDE, PHOTO_QUALITY);
+        if (d.length > 350000) d = enc(PHOTO_MAX_SIDE, 0.65);
+        if (d.length > 350000) d = enc(PHOTO_MAX_SIDE, 0.55);
+        if (d.length > PHOTO_MAX_CHARS) d = enc(960, 0.6);
+        URL.revokeObjectURL(url);
+        if (!/^data:image\/jpeg;base64,/.test(d)) return reject(new Error("encode"));
+        resolve(d);
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("load")); };
+    img.src = url;
+  });
 }
 function flushSoon() { clearTimeout(flushTimer); flushTimer = setTimeout(flushQueue, 800); }
 const pendingCount = () => lsGet(LS_QUEUE, []).length + lsGet(LS_IMG_QUEUE, []).length;
