@@ -2591,8 +2591,7 @@ function viewToday() {
       h("input", { type: "checkbox", id, checked: !!checks[t.id], onchange }),
       h("label", { for: id },
         h("span", null, h("span", { class: "name" }, t.name), h("span", { class: "min" }, t.min + "分")),
-        h("span", { class: "detail" }, t.id === "test" && !testDone ? "その週の単元から5問。下のボタン（またはチェック）で始まり、点数を記録するとチェックが付きます" : t.detail))));
-    if (t.id === "test" && !testDone) list.append(h("div", { class: "task-act" }, h("button", { class: "btn primary", onclick: () => startTest(day) }, "確認テストを始める")));
+        h("span", { class: "detail" }, t.id === "test" && !testDone ? "その週の単元から5問。上の「確認テストを始める」（またはこのチェック）で始まり、点数を記録するとチェックが付きます" : t.detail))));
   });
   if (parse(day).getDay() === 6) list.append(h("p", { class: "note" }, "土曜日は塾の日です。家の数学はお休みして、塾の宿題を優先します。"));
   el.push(list);
