@@ -2264,17 +2264,27 @@ async function flushQueue() {
       q = lsGet(LS_QUEUE, []).filter(x => !done.has(qk(x)));
       lsPut(LS_QUEUE, q);
     }
-    let iq = lsGet(LS_IMG_QUEUE, []);
+    let iq = lsGet(LS_IMG_QUEUE, []), imgErr = null;
     while (iq.length) {
       const im = iq[0];
-      await gasPost(Object.assign({ action: "pushImage" }, im));
-      iq = lsGet(LS_IMG_QUEUE, []).filter(x => x.eventId !== im.eventId);
+      try { await gasPost(Object.assign({ action: "pushImage" }, im)); }
+      catch (e) { if (String(e && e.message) !== "bad_image") throw e; imgErr = e; } // 受け取れない画像は外す（ほかの画像を止めない）
+      iq =lsGet(LS_IMG_QUEUE, []).filter(x => x.eventId !== im.eventId);
       lsPut(LS_IMG_QUEUE, iq);
     }
-    setStatus("おうちと同期しました", true);
+    setStatus(imgErr ? "おうちと同期しました。" + syncErrorText(imgErr) : "おうちと同期しました", true);
   } catch (e) {
-    setStatus("この端末に保存しました（送信待ち " + pendingCount() + " 件。あとで送ります）", false);
+    setStatus("この端末に保存しました（送信待ち " + pendingCount() + " 件）。" + syncErrorText(e), false);
   } finally { syncing = false; }
+}
+// 送れなかった理由（おうちの人が直せるように）
+function syncErrorText(e) {
+  const m = String((e && e.message) || "");
+  if (m === "unauthorized") return "合言葉がちがうので送れません。おうちの人に「同期の設定」を見てもらおう";
+  if (m === "bad_image") return "写真が大きすぎて送れませんでした。もう一度撮ってね";
+  if (e instanceof SyntaxError) return "おうちのシートから返事が読めません。おうちの人に「同期の設定」の URL を見てもらおう";
+  if (e instanceof TypeError) return "つながりませんでした。電波のあるところで、もう一度開くと送ります";
+  return "おうちのシートが受け取れませんでした（" + m.slice(0, 40) + "）。あとでもう一度送ります";
 }
 // おうちの AI からの結果を読む（なくても、こわれていても止まらない）
 async function pullFeedback() {
@@ -2284,6 +2294,7 @@ async function pullFeedback() {
     const since = lsGet(LS_PULL, "");
     const r = await fetch(c.gasUrl + "?mode=kid&token=" + encodeURIComponent(c.token) + (since ? "&stateSince=" + encodeURIComponent(since) : ""));
     const j = await r.json();
+    if (j && j.error === "unauthorized") { setStatus("この端末に保存しました（送信待ち " + pendingCount() + " 件）。" + syncErrorText(new Error("unauthorized")), false); return; }
     if (!j || !j.ok) return;
     applyFeedback(j);
     if (j.now) { const t = new Date(new Date(j.now).getTime() - 10 * 60000); if (!isNaN(t)) lsPut(LS_PULL, t.toISOString()); }
