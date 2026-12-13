@@ -1601,7 +1601,7 @@ function questionEl(qid, no, key, onAnswer, shift) {
     if (chosen !== 0 && math) box.append(photoBox(key, qid, q, chosen));
     if (chosen !== 0 && /^[pm]:/.test(key)) box.append(h("div", { class: "row" }, h("p", { class: "note" }, "くわしく聞きたいときは、Manabie TUTOR の「" + (UNITS[unitOf(qid)].subject === "英語" ? "英語" : "数学") + "」レンズでこの問題を撮って質問しよう（先に自分で考えてから）。"), h("button", { class: "btn", onclick: openManabie }, "使い方")));
     if (chosen !== 0 && !key.startsWith("t:")) box.append(h("div", { class: "row" },
-      h("button", { class: "btn", onclick: () => { delete answers[key]; delete aiRes[key]; delete photoDraft[key]; delete imgSent[key]; render(); } }, "同じ難しさの別の問題"),
+      h("button", { class: "btn", onclick: () => { delete answers[key]; delete aiRes[key]; delete photoDraft[key]; delete imgSent[key]; if (key.startsWith("p:")) practiceSave(); render(); } }, "同じ難しさの別の問題"),
       missCount(unitOf(qid)) >= DIAG_AT && PATHS[unitOf(qid)] ? diagButton(unitOf(qid)) : null));
   }
   return math ? h("div", { class: "qrow" }, padFor(key + "@" + ver).el, box) : box;
@@ -2505,6 +2505,17 @@ function plogLines(d, empty) {
 }
 let shownQ = {}; // 練習問題で出した問題の文（単元・ずらし番号ごと）
 let practiceShift = 0; // 「やり直す」を押した回数
+// 練習問題の途中の答えは、タブを切りかえても、開きなおしても、同じ日なら残す
+const LS_PRACTICE = "benkyo-kid-practice-v1";
+let practiceDay = "";
+function practiceSave() {
+  const a = {}; for (const k in answers) if (k.startsWith("p:")) a[k] = answers[k];
+  try { localStorage.setItem(LS_PRACTICE, JSON.stringify({ d: ymd(new Date()), ps: practiceShift, a })); } catch (e) {}
+}
+function practiceLoad() {
+  try { const s = JSON.parse(localStorage.getItem(LS_PRACTICE) || "null"); if (s && s.d === ymd(new Date())) { practiceShift = s.ps || 0; return s.a || {}; } } catch (e) {}
+  return {};
+}
 let listAll = false; // 単語の一覧を全部出すか
 let wdg = null; // 苦手を調べる { id, stage }
 function wordChoices(q, key, opt) {
@@ -2709,8 +2720,11 @@ function go(v, unit) { view = v; if (v === "today") dayOffset = 0; if (unit) pic
 function viewPractice() {
   const today = ymd(new Date());
   const w = WEEKS[weekIndex(today < FIRST_DAY ? FIRST_DAY : today)];
+  if (practiceDay && practiceDay !== today) for (const k in answers) if (k.startsWith("p:")) delete answers[k]; // 日が変わったら新しく
+  practiceDay = today;
+  if (!Object.keys(answers).some(k => k.startsWith("p:"))) Object.assign(answers, practiceLoad());
   if (!pick || !UNITS[pick]) pick = w.math === "review" ? "sq" : w.math;
-  const sel = h("select", { id: "unit-select", "aria-label": "単元", onchange: e => { pick = e.target.value; answers = {}; render(); } });
+  const sel = h("select", { id: "unit-select", "aria-label": "単元", onchange: e => { pick = e.target.value; render(); } });
   for (const subj of ["数学", "英語"]) {
     const g = h("optgroup", { label: subj });
     for (const u of REVIEW[subj]) g.append(h("option", { value: u }, UNITS[u].name + (mathUnits(w).includes(u) || w.eng.includes(u) ? "（今週）" : "")));
@@ -2733,9 +2747,10 @@ function viewPractice() {
   if (!seen[shift]) seen[shift] = now;
   const got = unit.qs.filter((_, i) => (answers["p:" + pick + "-" + i] || {}).i === 0).length;
   const tried = unit.qs.filter((_, i) => answers["p:" + pick + "-" + i] != null).length;
+  practiceSave();
   return [
     h("header", { class: "head" }, h("h1", null, "練習問題"), h("p", { class: "sub" }, unit.subject + (unit.page ? "・教科書 " + unit.page + "ページ" : "") + "・全" + unit.qs.length + "問。毎日ちがう問題が出ます。選ぶとすぐに ○× と解き方が出ます。まちがえた問題は「まちがい」にたまり、次は同じ難しさの別の問題になります。")),
-    h("div", { class: "row" }, sel, h("button", { class: "btn", onclick: () => { practiceShift++; answers = {}; render(); window.scrollTo(0, 0); } }, "別の問題でやり直す")),
+    h("div", { class: "row" }, sel, h("button", { class: "btn", onclick: () => { practiceShift++; answers = {}; practiceSave(); render(); window.scrollTo(0, 0); } }, "別の問題でやり直す")),
     missCount(pick) >= DIAG_AT && PATHS[pick] ? diagButton(pick) : null,
     unit.subject === "数学" ? padBar() : null,
     unit.subject === "数学" ? tendencyNote() : null,
