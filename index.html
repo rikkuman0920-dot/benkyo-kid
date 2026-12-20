@@ -958,6 +958,13 @@ const WEEKS = [
 const EXAM_END = "2027-01-10";
 const examOf = (w, d) => w.exam && d <= EXAM_END ? w.exam : null;
 const FIRST_DAY = "2026-11-25";
+// 日付を決めて出す課題（その日だけ、今日のタスクに足す）。first は先に出す問題
+const SPOT = {
+  "2026-12-20": [{ id: "spot-phys", name: "物理のまちがい直し", min: 10, units: ["phys_eq", "phys_graph"],
+    first: { phys_eq: [5], phys_graph: [0, 5, 7] },
+    detail: "「等加速度の公式」は最初の1問、「グラフの意味」は最初の3問（前にまちがえた問題が先に出ます）。式を1行ずつ書いて解く" }]
+};
+const spotOf = d => SPOT[d] || [];
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ---------- 日付 ---------- */
@@ -986,7 +993,7 @@ function tasksFor(dateStr) {
   if (dow === 6) return [word];
   if (dow === 0) return [word, gram,
     { id: "redo", name: "数学 解き直し", min: 15, detail: examOf(w, dateStr) ? "1週間でまちがえた問題（数学・理科・英語）を解き直す（「まちがい」タブも使う）" : "1週間でまちがえた問題を解き直す（「まちがい」タブも使う）" },
-    { id: "test", name: "数学 確認テスト", min: 15, detail: "その週の単元から5問。下のボタンから始める" }];
+    { id: "test", name: "数学 確認テスト", min: 15, detail: "その週の単元から5問。下のボタンから始める" }].concat(spotOf(dateStr));
   const math = { id: "math", name: "数学", min: 15, detail: w.book
     ? "計算3問（" + unitName(w.math) + "）＋教科書の例題を見ずに解く（" + w.book.map(u => unitName(u) + " " + UNITS[u].page + "ページ").join("、") + "）"
     : "計算3問＋体系数学の例題を見ずに解く。単元：" + unitName(w.math) };
@@ -3008,6 +3015,8 @@ function viewToday() {
       w.eng.map(u => h("button", { class: "btn", onclick: () => go("practice", u === "review" ? "cond" : u) }, u === "review" ? "英語の練習問題" : UNITS[u].name))),
     examOf(w, day) ? h("div", { class: "units exam" }, h("div", { class: "unit" }, h("span", { class: "label" }, "今週の期末の復習（平日10分）"), h("strong", null, w.exam.map(u => UNITS[u].subject + "・" + unitName(u)).join("　")))) : null,
     examOf(w, day) ? h("div", { class: "row" }, w.exam.map(u => h("button", { class: "btn exam-btn", onclick: () => go("practice", u) }, UNITS[u].name))) : null));
+  spotOf(day).forEach(t => el.push(h("section", { class: "sheet spot" }, h("h2", null, (dayOffset ? "この日" : "今日") + "の課題：" + t.name + "（" + t.min + "分）"), h("p", null, t.detail),
+    h("div", { class: "row" }, t.units.map(u => h("button", { class: "btn primary spot-btn", onclick: () => go("practice", u) }, UNITS[u].name))))));
   el.push(diagNotice());
   const isSun = parse(day).getDay() === 0;
   const testDone = state.tests[w.start];
@@ -3017,7 +3026,7 @@ function viewToday() {
         h("p", null, testDone.score === 5 ? "合格です。来週は次の単元に進みます。" : "来週も同じ単元を続けます。まちがえた問題を解き直しましょう。"))
     : h("section", { class: "sheet testcall" }, h("h2", null, "今日は確認テストの日"),
         h("p", null, mathNames(w) + "から5問・15分。アプリで解くと点数が記録され、来週の単元が決まります。"),
-        h("button", { class: "btn primary big", onclick: () => startTest(day) }, "確認テストを始める")));
+        h("button", { class: "btn primary big", onclick: () => startTest(day) }, testRun && testRun.day === day && !testRun.saved ? "確認テストのつづき（" + Object.keys(testRun.ans).length + " / 5）" : "確認テストを始める")));
   if (!dayOffset) el.push(feedbackCard());
   const list = h("section", { class: "sheet" }, h("h2", null, (dayOffset ? "この日" : "今日") + "のタスク" + (parse(day).getDay() === 6 ? "（塾の日）" : "")));
   tasks.forEach(t => {
@@ -3064,7 +3073,9 @@ function viewPractice() {
   const seen = shownQ[pick] = shownQ[pick] || {};
   const prev = seen[shift - 1] ? new Set(seen[shift - 1]) : new Set(shift > 0 ? unit.qs.map((_, i) => getQ(pick + "-" + i, verOf(i, shift - 1)).q) : []); // 前の日の問題
   const now = [];
-  applyPracticeOrder(pick, shuffle(unit.qs.map((_, i) => i), "order" + pick + shift), todayAdjust()).forEach((i, n) => {
+  const spotFirst = spotOf(today).flatMap(t => (t.first || {})[pick] || []);
+  const order = applyPracticeOrder(pick, shuffle(unit.qs.map((_, i) => i), "order" + pick + shift), todayAdjust());
+  spotFirst.concat(order.filter(i => !spotFirst.includes(i))).forEach((i, n) => {
     const qid = pick + "-" + i;
     const e = [0, 15, 7, 22, 11].find(k => !prev.has(getQ(qid, verOf(i, shift + k)).q)) || 0; // 前の日と同じ文ならずらす
     box.append(questionEl(qid, n + 1, "p:" + qid, ok => logPractice(pick, ok), shift + e));
@@ -3104,6 +3115,8 @@ function viewMistakes() {
 }
 
 function startTest(day) {
+  // 同じ日の、まだ終わっていないテストがあれば、そのつづきから（タブを切りかえても消さない）
+  if (testRun && testRun.day === day && !testRun.saved) { answers = Object.assign({}, testRun.ans || {}); view = "test"; render(); window.scrollTo(0, 0); return; }
   const wi = weekIndex(day), w = WEEKS[wi];
   const pool = idsOf(w.math === "review" ? "review" : w.math).filter(id => UNITS[id.split("-")[0]].subject === "数学");
   const seed = "test" + day + Date.now();
@@ -3111,28 +3124,38 @@ function startTest(day) {
   const qids = w.book
     ? shuffle(pool, seed).slice(0, 2).concat(shuffle(w.book.flatMap(u => idsOf(u)), seed + "b").slice(0, 3))
     : shuffle(pool, seed).slice(0, 5);
-  testRun = { week: w.start, day, qids };
+  testRun = { week: w.start, day, qids, ans: {} };
   answers = {};
   view = "test";
   render(); window.scrollTo(0, 0);
 }
 
+// 確認テストの答えをとっておき、5問そろったら点数とチェックを記録する（「記録する」ボタンを押し忘れても大丈夫なように）
+function testAnswered() {
+  if (!testRun) return;
+  for (const q of testRun.qids) if (answers["t:" + q] != null) testRun.ans["t:" + q] = answers["t:" + q];
+  if (testRun.saved || !testRun.qids.every(q => testRun.ans["t:" + q] != null)) return;
+  const got = testRun.qids.filter(q => testRun.ans["t:" + q].i === 0).length;
+  const w = WEEKS[weekIndex(testRun.day)];
+  save({ tests: { [testRun.week]: { score: got, day: testRun.day, unit: w.math } }, checks: { [testRun.day]: { test: true } } });
+  testRun.saved = true;
+}
+
 function viewTest() {
   if (!testRun) { view = "today"; return viewToday(); }
   const w = WEEKS[weekIndex(testRun.day)];
+  for (const k in testRun.ans || {}) if (answers[k] == null) answers[k] = testRun.ans[k]; // ほかのタブから戻ったとき
   const box = h("section", { class: "sheet" });
-  testRun.qids.forEach((qid, i) => box.append(questionEl(qid, i + 1, "t:" + qid, () => {})));
+  testRun.qids.forEach((qid, i) => box.append(questionEl(qid, i + 1, "t:" + qid, () => testAnswered())));
   const tried = testRun.qids.filter(q => answers["t:" + q] != null).length;
   const got = testRun.qids.filter(q => (answers["t:" + q] || {}).i === 0).length;
   const end = h("section", { class: "sheet" });
-  if (tried < testRun.qids.length) end.append(h("p", { class: "sub" }, "全部答えると、点数を記録できます（" + tried + " / 5）"));
+  if (tried < testRun.qids.length) end.append(h("p", { class: "sub" }, "全部答えると、点数が記録されます（" + tried + " / 5）。途中でほかのタブに行っても、つづきから解けます"));
   else {
     end.append(h("p", { class: "score" }, got + " / 5"),
       h("p", null, got === 5 ? "合格です。来週は次の単元に進みます。" : "あと少し。まちがえた問題を解き直して、来週も同じ単元を続けましょう。"),
-      h("button", { class: "btn primary", onclick: () => {
-        save({ tests: { [testRun.week]: { score: got, day: testRun.day, unit: w.math } }, checks: { [testRun.day]: { test: true } } });
-        testRun = null; view = "record"; answers = {}; render(); window.scrollTo(0, 0);
-      } }, "点数を記録する"));
+      h("p", { class: "note" }, "点数を記録して、今日のタスクの「確認テスト」にチェックを付けました。"),
+      h("button", { class: "btn primary", onclick: () => { testRun = null; answers = {}; go("record"); } }, "記録を見る"));
   }
   return [h("header", { class: "head" }, h("h1", null, "確認テスト"), h("p", { class: "sub" }, mathNames(w) + "から5問")), box, end];
 }
@@ -3200,7 +3223,7 @@ function render() {
   const n = Object.values(state.mistakes).filter(Boolean).length;
   document.getElementById("mcount").replaceChildren(...(n ? [h("span", { class: "badge" }, n)] : []));
 }
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { if (view === "test" && t.dataset.view !== "today") testRun = null; if (view === "diag") diagRun = null; wrun = null; wdg = null; go(t.dataset.view); }));
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { if (view === "diag") diagRun = null; wrun = null; wdg = null; go(t.dataset.view); }));
 
 /* ---------- 起動 ---------- */
 lsLoad();
