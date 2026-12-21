@@ -186,6 +186,8 @@ input.keep { font: inherit; color: var(--ink); background: var(--paper); border:
   .units { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) { .choice, .btn { transition: background-color .15s, border-color .15s; } }
+.formula-card ul { padding-left: 1.2em; }
+.formula-card .formula { font-size: 1.15em; font-weight: bold; margin: .25em 0; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -3050,6 +3052,28 @@ function viewToday() {
 
 function go(v, unit) { view = v; if (v === "today") dayOffset = 0; if (unit) pick = unit; answers = {}; render(); window.scrollTo(0, 0); }
 
+// 物理の練習は、使う公式を紙に書いてから始める（½ や ² を落とさないように）
+const FORMULA_CARD = {
+  phys_eq: { lines: ["v = v₀ + at", "x = v₀t + (1/2)at²", "v² − v₀² = 2ax"] },
+  phys_fall: { lines: ["自由落下：v = gt", "自由落下：y = (1/2)gt²", "自由落下：v² = 2gy", "投げ上げ：v = v₀ − gt", "投げ上げ：y = v₀t − (1/2)gt²", "投げ上げ：v² − v₀² = −2gy"], note: "g = 9.8 m/s²。投げ上げは上向きを正にする" },
+  phys_graph: { lines: ["v-t図の傾き ＝ 加速度", "v-t図の面積 ＝ 変位", "a-t図の面積 ＝ 速度の変化", "x-t図の傾き ＝ 速度"] }
+};
+const LS_FORMULA = "benkyo-kid-formula-v1";
+const formulaDone = (u, d) => !!((lsGet(LS_FORMULA, {}) || {})[d] || {})[u];
+function formulaCard(u, d) {
+  const c = FORMULA_CARD[u];
+  return h("section", { class: "sheet formula-card" },
+    h("h2", null, "まず、公式を紙に書こう"),
+    h("p", null, "この単元で使う公式です。見ながらでいいので、ノートに全部書いてから問題を始めます。"),
+    h("ul", null, c.lines.map(t => h("li", { class: "formula" }, t))),
+    c.note ? h("p", { class: "sub" }, c.note) : null,
+    h("p", { class: "sub" }, "(1/2) の「1/2」と、v² の「²」を落とさないように。"),
+    h("div", { class: "row" }, h("button", { class: "btn primary formula-done", onclick: () => {
+      const all = lsGet(LS_FORMULA, {}) || {}, keep = {}; keep[d] = Object.assign({}, all[d], { [u]: true }); // 今日の分だけ残す
+      lsPut(LS_FORMULA, keep); render(); window.scrollTo(0, 0);
+    } }, "紙に書いた")));
+}
+
 function viewPractice() {
   const today = ymd(new Date());
   const w = WEEKS[weekIndex(today < FIRST_DAY ? FIRST_DAY : today)];
@@ -3067,6 +3091,11 @@ function viewPractice() {
   }
   sel.value = pick;
   const unit = UNITS[pick];
+  if (FORMULA_CARD[pick] && !formulaDone(pick, today)) return [
+    h("header", { class: "head" }, h("h1", null, "練習問題"), h("p", { class: "sub" }, unit.subject + "・" + unit.name)),
+    h("div", { class: "row" }, sel),
+    formulaCard(pick, today)
+  ];
   const box = h("section", { class: "sheet" });
   const shift = Math.max(0, Math.round((parse(today) - parse(FIRST_DAY)) / 864e5)) + practiceShift;
   const verOf = (i, d) => Math.max(0, (state.vers[pick + "-" + i] || 0) + d);
