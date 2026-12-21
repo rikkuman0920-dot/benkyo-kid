@@ -186,6 +186,13 @@ input.keep { font: inherit; color: var(--ink); background: var(--paper); border:
   .units { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) { .choice, .btn { transition: background-color .15s, border-color .15s; } }
+.stop-box { border: 2px solid var(--pen); background: var(--pen-soft); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.stop-title { font-family: var(--font-display); font-weight: 900; font-size: 1.08rem; color: var(--pen); margin: 0; }
+.stop-explain { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 1rem; color: var(--ink); white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; }
+.due-box { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.due-box p, .due-list p { margin: 0; }
+.due-box details.howto summary, .due-list details.howto summary { min-height: 44px; display: flex; align-items: center; }
+.due-box .explain, .due-list .explain { white-space: pre-wrap; overflow-wrap: anywhere; }
 .formula-card ul { padding-left: 1.2em; }
 .formula-card .formula { font-size: 1.15em; font-weight: bold; margin: .25em 0; }
 </style>
@@ -994,7 +1001,7 @@ function tasksFor(dateStr) {
   const gram = { id: "gram", name: "英文法", min: 20, detail: "逆算30日問題集を1DAY分（または学校ワーク）。意識する単元：" + eng };
   if (dow === 6) return [word];
   if (dow === 0) return [word, gram,
-    { id: "redo", name: "数学 解き直し", min: 15, detail: examOf(w, dateStr) ? "1週間でまちがえた問題（数学・理科・英語）を解き直す（「まちがい」タブも使う）" : "1週間でまちがえた問題を解き直す（「まちがい」タブも使う）" },
+    { id: "redo", name: "数学 解き直し", min: 15, detail: (examOf(w, dateStr) ? "1週間でまちがえた問題（数学・理科・英語）を解き直す（「まちがい」タブも使う）" : "1週間でまちがえた問題を解き直す（「まちがい」タブも使う）") + "（今日2回まちがえて明日回しになった問題は、明日でOK）" },
     { id: "test", name: "数学 確認テスト", min: 15, detail: "その週の単元から5問。下のボタンから始める" }].concat(spotOf(dateStr));
   const math = { id: "math", name: "数学", min: 15, detail: w.book
     ? "計算3問（" + unitName(w.math) + "）＋教科書の例題を見ずに解く（" + w.book.map(u => unitName(u) + " " + UNITS[u].page + "ページ").join("、") + "）"
@@ -1906,11 +1913,27 @@ function idsOf(unit, seed, n) {
   return UNITS[unit].qs.map((_, i) => unit + "-" + i);
 }
 
+// 止まったときの言葉（責めない言い方で、することを伝える）
+function stopMessage(subj, due) {
+  return "2回つづけてまちがえたので、今日はここでストップです。" +
+    (PAD_SUBJECTS.includes(subj) ? "下の解き方を見て、ノートに式を1行ずつ書いて理由を確かめよう。" : "下の解説を読んで、なぜその答えになるか理由を確かめよう。") +
+    "この問題は明日（" + md(due) + "）もう一度出ます。";
+}
+const howtoAgain = q => h("details", { class: "howto" }, h("summary", null, "解説をもう一度見る"), h("p", { class: "explain" }, "正解：" + q.c[0] + "\n" + q.e));
+
 function questionEl(qid, no, key, onAnswer, shift) {
   const subj = UNITS[unitOf(qid)].subject, pm = /^[pm]:/.test(key);
   const usePad = PAD_SUBJECTS.includes(subj) && pm, useTag = TAG_SUBJECTS.includes(subj) && pm;
+  const info = pm ? mistakeInfo(state.mistakes[qid]) : { mode: "open" };
+  const lastVer = () => Math.max(0, (state.vers[qid] || 1) - 1);
+  if (info.mode === "due") { // 解説を読んだ問題は、明日まで選べない
+    const q = getQ(qid, lastVer());
+    return h("div", { class: "q" }, h("p", { class: "qtext" }, h("span", { class: "qno" }, "(" + no + ")"), q.q),
+      h("div", { class: "due-box" }, h("p", null, "今日はここまで！明日（" + md(info.due) + "）もう一度出ます。"), howtoAgain(q)));
+  }
+  const hold = info.mode === "hold";
   const a = answers[key], done = a != null;
-  const ver = done ? a.v : (state.vers[qid] || 0) + (shift || 0);
+  const ver = done ? a.v : hold ? lastVer() : (state.vers[qid] || 0) + (shift || 0);
   const q = getQ(qid, ver);
   const order = shuffle(q.c.map((_, i) => i), qid + (ver ? "v" + ver : ""));
   const chosen = done ? a.i : null;
@@ -1918,21 +1941,33 @@ function questionEl(qid, no, key, onAnswer, shift) {
     h("p", { class: "qtext" }, h("span", { class: "qno" }, "(" + no + ")"), q.q),
     h("div", { class: "choices" }, order.map(i => h("button", {
       class: "choice" + (done && i === 0 ? " right" : "") + (done && i === chosen && i !== 0 ? " wrong" : ""),
-      disabled: done,
-      onclick: () => { answers[key] = { i, v: ver }; if (i !== 0) recordWrong(qid, ver); onAnswer(i === 0); if (i !== 0 && useTag) aiStart(key, qid, q, i, pads[key + "@" + ver]); syncAnswer(key, qid, q, i, ver, useTag, usePad); render(); }
+      disabled: done || hold,
+      onclick: () => {
+        answers[key] = { i, v: ver };
+        const stopInfo = i !== 0 ? recordWrong(qid, ver, key) : null;
+        onAnswer(i === 0);
+        if (i !== 0 && useTag) aiStart(key, qid, q, i, pads[key + "@" + ver]);
+        syncAnswer(key, qid, q, i, ver, useTag, usePad, stopInfo); render();
+      }
     }, q.c[i])))
   );
+  const diag = () => missCount(unitOf(qid)) >= DIAG_AT && PATHS[unitOf(qid)] ? diagButton(unitOf(qid)) : null;
   if (done) {
     box.append(h("div", { class: "result" },
       h("span", { class: "mark " + (chosen === 0 ? "ok" : "ng") }, chosen === 0 ? "○" : "×"),
-      h("p", { class: "explain" }, q.e)));
+      hold ? null : h("p", { class: "explain" }, q.e)));
     if (chosen !== 0 && useTag) box.append(aiView(key, qid, q, chosen, pads[key + "@" + ver]));
     if (chosen !== 0 && usePad) box.append(photoBox(key, qid, q, chosen));
     if (chosen !== 0 && pm) box.append(h("div", { class: "row" }, h("p", { class: "note" }, "くわしく聞きたいときは、Manabie TUTOR の「" + manabieLens(subj) + "」レンズでこの問題を撮って質問しよう（先に自分で考えてから）。"), h("button", { class: "btn", onclick: openManabie }, "使い方")));
-    if (chosen !== 0 && !key.startsWith("t:")) box.append(h("div", { class: "row" },
+    if (chosen !== 0 && !key.startsWith("t:") && !hold) box.append(h("div", { class: "row" },
       h("button", { class: "btn", onclick: () => { delete answers[key]; delete aiRes[key]; delete photoDraft[key]; delete imgSent[key]; if (key.startsWith("p:")) practiceSave(); render(); } }, "同じ難しさの別の問題"),
-      missCount(unitOf(qid)) >= DIAG_AT && PATHS[unitOf(qid)] ? diagButton(unitOf(qid)) : null));
+      diag()));
   }
+  if (hold) box.append(h("div", { class: "stop-box" },
+    h("p", { class: "stop-title" }, "いったん止まって、解き方を確かめよう"),
+    h("p", null, stopMessage(subj, info.due)),
+    h("p", { class: "stop-explain" }, "正解：" + q.c[0] + "\n\n" + q.e),
+    h("div", { class: "row" }, h("button", { class: "btn primary stop-read", onclick: () => { delete answers[key]; if (key.startsWith("p:")) practiceSave(); ackHold(qid); } }, "解説を読んだ（また明日やる）"), diag())));
   return usePad ? h("div", { class: "qrow" }, padFor(key + "@" + ver).el, box) : box;
 }
 
@@ -1943,9 +1978,45 @@ function missCount(u) {
   const m = state.misses[u];
   return m != null ? m : Object.keys(state.mistakes).filter(k => state.mistakes[k] && unitOf(k) === u).length;
 }
-function recordWrong(qid, ver) {
-  const u = unitOf(qid);
-  save({ mistakes: { [qid]: true }, misses: { [u]: missCount(u) + 1 }, vers: { [qid]: ver + 1 } });
+/* ---------- 同じ日に2回まちがえたら止める（理由を考えずに選んで当てないように） ----------
+   state.mistakes[qid] の値：false＝直った、true＝まちがい中、"1|日付"＝その日に1回まちがえた、
+   "hold|翌日"＝2回まちがえて止まっている（解説を読む前）、"due|翌日"＝解説を読んだ（翌日まで出さない） */
+const STOP_AT = 2;
+function mistakeInfo(val, today = todayStr()) {
+  if (!val) return { active: false, tries: 0, mode: "none", due: "" };
+  if (typeof val !== "string") return { active: true, tries: 0, mode: "open", due: "" };
+  const [k, d] = val.split("|");
+  if (k === "1") return { active: true, tries: d === today ? 1 : 0, mode: "open", due: "" };
+  if ((k === "hold" || k === "due") && d && today < d) return { active: true, tries: STOP_AT, mode: k, due: d };
+  return { active: true, tries: 0, mode: "open", due: "" };
+}
+// 今日やる分（open）と、明日もう一度出す分（due）に分ける
+function mistakeSplit(today = todayStr()) {
+  const open = [], due = [];
+  for (const k of Object.keys(state.mistakes)) {
+    if (!state.mistakes[k]) continue;
+    try { if (!getQ(k)) continue; } catch (e) { continue; }
+    (mistakeInfo(state.mistakes[k], today).mode === "due" ? due : open).push(k);
+  }
+  return { open, due };
+}
+// まちがえたとき。練習問題（p:）と「まちがい」（m:）だけ、その日の回数を数える
+function recordWrong(qid, ver, key = "") {
+  const u = unitOf(qid), today = todayStr(), cur = state.mistakes[qid];
+  let val = cur || true, out = { missToday: 0, stopped: false, due: "" };
+  if (/^[pm]:/.test(key)) {
+    const n = mistakeInfo(cur, today).tries + 1;
+    if (n >= STOP_AT) { const due = addDays(today, 1); val = "hold|" + due; out = { missToday: n, stopped: true, due }; }
+    else { val = "1|" + today; out = { missToday: n, stopped: false, due: "" }; }
+  }
+  save({ mistakes: { [qid]: val }, misses: { [u]: missCount(u) + 1 }, vers: { [qid]: ver + 1 } });
+  return out;
+}
+// 「解説を読んだ（また明日やる）」
+function ackHold(qid) {
+  const due = mistakeInfo(state.mistakes[qid]).due || addDays(todayStr(), 1);
+  save({ mistakes: { [qid]: "due|" + due } });
+  enqueueEvent("stop_read", { unit: unitOf(qid), qid, payload: { due } });
 }
 const needDiag = () => Object.keys(UNITS).filter(u => PATHS[u] && missCount(u) >= DIAG_AT);
 function diagButton(u) { return h("button", { class: "btn warn", onclick: () => startDiag(u) }, "どこでつまずいたか調べる（" + UNITS[u].name + "）"); }
@@ -2062,8 +2133,9 @@ function viewFix() {
   }
   if (practiced) {
     if (!fix.ids) {
-      const ms = Object.keys(state.mistakes).filter(k => state.mistakes[k] && unitOf(k) === dg.unit);
-      const rest = shuffle(UNITS[dg.unit].qs.map((_, i) => dg.unit + "-" + i).filter(k => !ms.includes(k)), fix.id);
+      const modeOf = k => mistakeInfo(state.mistakes[k]).mode; // 明日回しの問題は選ばない
+      const ms = Object.keys(state.mistakes).filter(k => state.mistakes[k] && unitOf(k) === dg.unit && modeOf(k) === "open");
+      const rest = shuffle(UNITS[dg.unit].qs.map((_, i) => dg.unit + "-" + i).filter(k => !ms.includes(k) && modeOf(k) !== "hold" && modeOf(k) !== "due"), fix.id);
       fix.ids = ms.slice(0, 3).concat(rest).slice(0, Math.max(2, Math.min(3, ms.length)));
     }
     const box = h("section", { class: "sheet" }, h("h2", null, "もとの単元にもどる"), h("p", { class: "note" }, "「" + UNITS[dg.unit].name + "」の同じ難しさの問題です。全部正解すると「直った」になります。"));
@@ -2501,11 +2573,13 @@ function queueFromPatch(p) {
   if (p.requests) for (const id of Object.keys(p.requests)) { const r = state.requests[id]; if (r && r.d) enqueueRequest(id, r.d, r.text || ""); }
 }
 // 問題に答えたとき
-function syncAnswer(key, qid, q, i, ver, useTag, usePad) {
+function syncAnswer(key, qid, q, i, ver, useTag, usePad, stopInfo = null) {
   if (!/^[pmt]:/.test(key)) return;
   const u = unitOf(qid), t = i !== 0 && useTag !== false ? getChoiceTag(u, qid, q, i) : null;
+  const payload = { ver, question: q.q, correct: q.c[0] };
+  if (i !== 0 && stopInfo && stopInfo.missToday) { payload.missToday = stopInfo.missToday; payload.stopped = !!stopInfo.stopped; if (stopInfo.due) payload.due = stopInfo.due; }
   const eventId = enqueueEvent(key[0] === "t" ? "test" : key[0] === "m" ? "mistake" : "practice",
-    { unit: u, qid, ok: i === 0, chosen: q.c[i], tagKind: t ? t.k : "", tagSkill: t ? t.s : "", payload: { ver, question: q.q, correct: q.c[0] } });
+    { unit: u, qid, ok: i === 0, chosen: q.c[i], tagKind: t ? t.k : "", tagSkill: t ? t.s : "", payload });
   if (i !== 0 && usePad) {
     const pad = pads[key + "@" + ver];
     if (hasInk(pad) && enqueueImage({ eventId, timestamp: new Date().toISOString(), date: ymd(new Date()), unit: u, qid, question: q.q, correct: q.c[0], chosen: q.c[i] }, pad))
@@ -3127,11 +3201,13 @@ function viewPractice() {
 }
 
 function viewMistakes() {
-  const ids = Object.keys(state.mistakes).filter(k => state.mistakes[k] && (() => { try { return !!getQ(k); } catch (e) { return false; } })());
+  const sp = mistakeSplit(), ids = sp.open;
   const head = h("header", { class: "head" }, h("h1", null, "まちがいノート"), padBar(),
     h("p", { class: "sub" }, "まちがえた問題と、同じ難しさの別の問題が出ます。正解すると、ノートから消えます。日曜の解き直しに使います。"));
   const notice = diagNotice();
-  if (!ids.length) return [head, notice, h("section", { class: "sheet" }, h("p", { class: "empty" }, "今はありません。練習問題でまちがえると、ここに出ます。"))];
+  if (!ids.length && !sp.due.length) return [head, notice, h("section", { class: "sheet" }, h("p", { class: "empty" }, "今はありません。練習問題でまちがえると、ここに出ます。"))];
+  const later = sp.due.length ? dueList(sp.due) : null;
+  if (!ids.length) return [head, notice, h("section", { class: "sheet" }, h("p", { class: "empty" }, "今日できる直しは全部おわりました！明日もう一度出る問題が " + sp.due.length + " 問あります。")), later];
   const box = h("section", { class: "sheet" });
   ids.forEach((qid, n) => {
     const u = qid.split("-")[0];
@@ -3140,7 +3216,17 @@ function viewMistakes() {
     const ck = checkFor(qid); if (ck) (wrap.querySelector(".q") || wrap).append(ck);
     box.append(wrap);
   });
-  return [head, notice, box];
+  return [head, notice, box, later];
+}
+// 明日もう一度出す問題（選べない。解説だけ見られる）
+function dueList(ids) {
+  const sec = h("section", { class: "sheet due-list" }, h("h2", null, "明日もう一度出す問題（" + ids.length + "問）"));
+  ids.forEach(qid => {
+    const u = unitOf(qid), info = mistakeInfo(state.mistakes[qid]), q = getQ(qid, Math.max(0, (state.vers[qid] || 1) - 1));
+    sec.append(h("div", { class: "q" }, h("span", { class: "label" }, UNITS[u].subject + "・" + UNITS[u].name), h("p", { class: "qtext" }, q.q),
+      h("p", { class: "note" }, "明日（" + md(info.due) + "）もう一度出ます"), howtoAgain(q)));
+  });
+  return sec;
 }
 
 function startTest(day) {
@@ -3249,7 +3335,7 @@ function render() {
   for (const [id, v] of Object.entries(keep)) { const t = document.getElementById(id); if (t) t.value = v; }
   if (focusId) { const f = document.getElementById(focusId); if (f && f.tagName !== "BUTTON") f.focus(); }
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === view || ((view === "test" || view === "diag") && t.dataset.view === "today") || (view === "fix" && t.dataset.view === "record"))));
-  const n = Object.values(state.mistakes).filter(Boolean).length;
+  const n = mistakeSplit().open.length; // 今日取り組める数だけ
   document.getElementById("mcount").replaceChildren(...(n ? [h("span", { class: "badge" }, n)] : []));
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { if (view === "diag") diagRun = null; wrun = null; wdg = null; go(t.dataset.view); }));
