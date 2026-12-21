@@ -9,7 +9,7 @@ node parent-task/dump_meta.js > /tmp/benkyo/meta.json
 ```
 - `pull` がエラーで止まったら、そのメッセージを最後に書いて終わる（何も書きもどさない）
 - `/tmp/benkyo/meta.json`：まちがいの種類（`kinds`）、単元（`units`。`subject` は教科、`skills` はその単元のさかのぼる基礎の id。理科の単元は `skills` が空）、基礎（`skills`）の一覧
-- `/tmp/benkyo/events.json`：直近2日の記録。`type` が `practice`・`mistake`・`test` の行が問題への答え（`ok` が `FALSE` ならまちがい。`chosen` が選んだ答え、`tagKind`・`tagSkill` はアプリがその場で出した見立て、`payloadJson` に問題文と正解）
+- `/tmp/benkyo/events.json`：直近2日の記録。`type` が `practice`・`mistake`・`test` の行が問題への答え（`ok` が `FALSE` ならまちがい。`chosen` が選んだ答え、`tagKind`・`tagSkill` はアプリがその場で出した見立て、`payloadJson` に問題文と正解）。まちがえた行の `payloadJson` には `missToday`（その日にその問題をまちがえた回数）と `stopped`（`true` なら、同じ日に2回まちがえたので止まり、翌日回しになった印。`due` が次に出す日）が入ることがある。`type` が `stop_read` の行は、止まったあとに「解説を読んだ」を押した印
 - `/tmp/benkyo/pending_images.json` と `/tmp/benkyo/images/*.png`・`*.jpg`：まだ見ていない、数学・物理・化学でまちがえたときの途中の式（問題文 `question`、正解 `correct`、選んだ答え `chosen` つき）。`.png` はアプリの計算欄の手書き、`.jpg`（`photo` が `true`）は紙のノートを撮った写真
 
 ## 2. 手書きの画像を1枚ずつ見る
@@ -38,7 +38,8 @@ node parent-task/dump_meta.js > /tmp/benkyo/meta.json
 - `summary`：今日の傾向。2〜3文。できたこともほめる
 - `points`：ふだん気をつけること。1文ずつ、2〜4個
 - `focusUnits`：もう一度やるとよい単元の id。0〜3個
-- `adjust`：明日の練習問題の調整。`{ "単元id": { "priorityQids": ["sq-6", …], "note": "子ども向けの1文" } }`。今日まちがえた問題（`qid`）を、その単元の先に出す
+- `adjust`：明日の練習問題の調整。`{ "単元id": { "priorityQids": ["sq-6", …], "note": "子ども向けの1文" } }`。今日まちがえた問題（`qid`）を、その単元の先に出す。今日 `stopped: true` になった `qid` は、明日もう一度解くので、その単元の `priorityQids` に必ず入れる
+- `stopped: true` の問題や、数秒おきに続けて `ok` が `FALSE` になっている記録があるときは、責める言葉（「当てずっぽう」「適当」など）は使わず、「2回まちがえて明日回しになった問題は、明日まず公式や理由をノートに1行書いてから選んでみよう」のように、することを前向きに `summary` か `points` に書く
 - 記録が1件もない日は、`summary` を「今日はまだ記録がありません。」にし、ほかは空にする
 
 ## 4. 結果を書いて、書きもどす
