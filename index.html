@@ -3126,22 +3126,27 @@ function viewToday() {
 
 function go(v, unit) { view = v; if (v === "today") dayOffset = 0; if (unit) pick = unit; answers = {}; render(); window.scrollTo(0, 0); }
 
-// 物理の練習は、使う公式を紙に書いてから始める（½ や ² を落とさないように）
+// 物理の公式・化学のイオンは、紙に書いてから練習を始める（½ や ²、＋−の数を落とさないように）
 const FORMULA_CARD = {
   phys_eq: { lines: ["v = v₀ + at", "x = v₀t + (1/2)at²", "v² − v₀² = 2ax"] },
   phys_fall: { lines: ["自由落下：v = gt", "自由落下：y = (1/2)gt²", "自由落下：v² = 2gy", "投げ上げ：v = v₀ − gt", "投げ上げ：y = v₀t − (1/2)gt²", "投げ上げ：v² − v₀² = −2gy"], note: "g = 9.8 m/s²。投げ上げは上向きを正にする" },
-  phys_graph: { lines: ["v-t図の傾き ＝ 加速度", "v-t図の面積 ＝ 変位", "a-t図の面積 ＝ 速度の変化", "x-t図の傾き ＝ 速度"] }
+  phys_graph: { lines: ["v-t図の傾き ＝ 加速度", "v-t図の面積 ＝ 変位", "a-t図の面積 ＝ 速度の変化", "x-t図の傾き ＝ 速度"] },
+  chem_rxn: { title: "まず、イオンを紙に書こう", lead: "この単元で使うイオンと決まりです。見ながらでいいので、ノートに全部書いてから問題を始めます。",
+    lines: ["＋1：H⁺　Na⁺　Ag⁺", "＋2：Mg²⁺　Ca²⁺　Ba²⁺　Zn²⁺　Fe²⁺　Pb²⁺", "−1：Cl⁻　OH⁻　NO₃⁻", "−2：SO₄²⁻　CO₃²⁻",
+      "＋と−を合わせて 0 にする。＋2 と −2 は1対1（MgSO₄）、＋2 と −1 は1対2（CaCl₂）",
+      "化学反応式は、物質を全部書く", "イオン反応式は、くっついて沈殿や水になるイオンだけを書く", "水素や酸素の気体は H₂、O₂ と書く"],
+    foot: "式ができたら、左と右で「原子の数」と「＋−の合計」が同じか確かめよう。" }
 };
 const LS_FORMULA = "benkyo-kid-formula-v1";
 const formulaDone = (u, d) => !!((lsGet(LS_FORMULA, {}) || {})[d] || {})[u];
 function formulaCard(u, d) {
   const c = FORMULA_CARD[u];
   return h("section", { class: "sheet formula-card" },
-    h("h2", null, "まず、公式を紙に書こう"),
-    h("p", null, "この単元で使う公式です。見ながらでいいので、ノートに全部書いてから問題を始めます。"),
+    h("h2", null, c.title || "まず、公式を紙に書こう"),
+    h("p", null, c.lead || "この単元で使う公式です。見ながらでいいので、ノートに全部書いてから問題を始めます。"),
     h("ul", null, c.lines.map(t => h("li", { class: "formula" }, t))),
     c.note ? h("p", { class: "sub" }, c.note) : null,
-    h("p", { class: "sub" }, "(1/2) の「1/2」と、v² の「²」を落とさないように。"),
+    h("p", { class: "sub" }, c.foot || "(1/2) の「1/2」と、v² の「²」を落とさないように。"),
     h("div", { class: "row" }, h("button", { class: "btn primary formula-done", onclick: () => {
       const all = lsGet(LS_FORMULA, {}) || {}, keep = {}; keep[d] = Object.assign({}, all[d], { [u]: true }); // 今日の分だけ残す
       lsPut(LS_FORMULA, keep); render(); window.scrollTo(0, 0);
