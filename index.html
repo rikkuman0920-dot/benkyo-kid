@@ -1921,6 +1921,64 @@ function stopMessage(subj, due) {
 }
 const howtoAgain = q => h("details", { class: "howto" }, h("summary", null, "解説をもう一度見る"), h("p", { class: "explain" }, "正解：" + q.c[0] + "\n" + q.e));
 
+/* ---------- まちがえたら、解説を読んで同じ問題をもう一度選ぶまで、つづきに進まない ----------
+   練習問題（p:）と「まちがい」（m:）だけ。この端末に、止まっている1問をおぼえる
+   { d: 日付, key, qid, v: 問題の番号, i: 選んだ答え, stage: "read"（解説）|"retry"（もう一度選ぶ）, at: 解説を出した時刻, n: 選び直した回数 } */
+const LS_READ = "benkyo-kid-read-v1";
+let readWait = 10; // 「解説を読んだ」が押せるまでの秒数
+function readGate() {
+  const g = lsGet(LS_READ, null);
+  if (!g || g.d !== todayStr() || !["open", "hold"].includes(mistakeInfo(state.mistakes[g.qid]).mode)) return null;
+  try { return getQ(g.qid, g.v) ? g : null; } catch (e) { return null; }
+}
+const setGate = g => lsPut(LS_READ, g);
+const readLeft = g => Math.min(readWait, Math.max(0, Math.ceil(readWait - (Date.now() - g.at) / 1000)));
+// 数秒たつまで押せないボタン
+function waitButton(label, cls, g, onclick) {
+  const b = h("button", { class: "btn primary " + cls, onclick }, label);
+  const tick = () => {
+    const left = g ? readLeft(g) : 0;
+    b.disabled = left > 0;
+    b.textContent = left > 0 ? label + "　あと" + left + "秒" : label;
+    if (left > 0) setTimeout(() => { if (b.isConnected) tick(); }, 300);
+  };
+  tick();
+  return b;
+}
+function showBlock(key) {
+  const el = [...document.querySelectorAll("#app .q")].find(e => e.dataset.key === key);
+  if (el) el.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
+}
+// 選び直しの並び。正解の場所は、前に見たときと必ず変える
+function retryOrder(q, qid, ver, n) {
+  const at = seed => shuffle(q.c.map((_, i) => i), seed);
+  const base = qid + (ver ? "v" + ver : "");
+  let before = at(base).indexOf(0), o = at(base);
+  for (let k = 1; k <= n + 1; k++) {
+    let t = 0;
+    do { o = at(base + "r" + k + "-" + t++); } while (o.indexOf(0) === before && t < 50);
+    before = o.indexOf(0);
+  }
+  return o;
+}
+function readRetryEl(g, no) {
+  const q = getQ(g.qid, g.v);
+  return h("div", { class: "q", "data-key": g.key },
+    h("p", { class: "stop-title" }, "同じ問題を、もう一度選ぼう"),
+    h("p", { class: "qtext" }, no ? h("span", { class: "qno" }, "(" + no + ")") : null, q.q),
+    h("div", { class: "choices" }, retryOrder(q, g.qid, g.v, g.n).map(i => h("button", { class: "choice", onclick: () => {
+      if (i === 0) { setGate(null); render(); setStatus("できました！つづきに進もう", true); showBlock(g.key); }
+      else { setGate(Object.assign({}, g, { stage: "read", at: Date.now(), n: g.n + 1 })); render(); setStatus("もう一度、解説を見てみよう", true); window.scrollTo(0, 0); }
+    } }, q.c[i]))));
+}
+// 止まっているあいだの画面（この1問だけを出す）
+function viewReadGate(g, title) {
+  const u = unitOf(g.qid), hold = mistakeInfo(state.mistakes[g.qid]).mode === "hold";
+  return [h("header", { class: "head" }, h("h1", null, title), PAD_SUBJECTS.includes(UNITS[u].subject) ? padBar() : null,
+    h("p", { class: "sub" }, UNITS[u].subject + "・" + UNITS[u].name + "　" + (hold ? "解説を読むと、ほかの問題に進めます。" : "解説を読んで、同じ問題をもう一度選べたら、つづきに進めます。"))),
+    h("section", { class: "sheet" }, questionEl(g.qid, "", g.key, () => {}))];
+}
+
 function questionEl(qid, no, key, onAnswer, shift) {
   const subj = UNITS[unitOf(qid)].subject, pm = /^[pm]:/.test(key);
   const usePad = PAD_SUBJECTS.includes(subj) && pm, useTag = TAG_SUBJECTS.includes(subj) && pm;
@@ -1928,26 +1986,31 @@ function questionEl(qid, no, key, onAnswer, shift) {
   const lastVer = () => Math.max(0, (state.vers[qid] || 1) - 1);
   if (info.mode === "due") { // 解説を読んだ問題は、明日まで選べない
     const q = getQ(qid, lastVer());
-    return h("div", { class: "q" }, h("p", { class: "qtext" }, h("span", { class: "qno" }, "(" + no + ")"), q.q),
+    return h("div", { class: "q", "data-key": key }, h("p", { class: "qtext" }, h("span", { class: "qno" }, "(" + no + ")"), q.q),
       h("div", { class: "due-box" }, h("p", null, "今日はここまで！明日（" + md(info.due) + "）もう一度出ます。"), howtoAgain(q)));
   }
   const hold = info.mode === "hold";
-  const a = answers[key], done = a != null;
+  const g0 = pm ? readGate() : null, gate = g0 && g0.key === key ? g0 : null;
+  if (gate && gate.stage === "retry" && !hold) { const el = readRetryEl(gate, no); return usePad ? h("div", { class: "qrow" }, padFor(key + "@" + gate.v).el, el) : el; }
+  const a = gate ? { i: gate.i, v: gate.v } : answers[key], done = a != null;
   const ver = done ? a.v : hold ? lastVer() : (state.vers[qid] || 0) + (shift || 0);
   const q = getQ(qid, ver);
   const order = shuffle(q.c.map((_, i) => i), qid + (ver ? "v" + ver : ""));
   const chosen = done ? a.i : null;
-  const box = h("div", { class: "q" },
-    h("p", { class: "qtext" }, h("span", { class: "qno" }, "(" + no + ")"), q.q),
+  const box = h("div", { class: "q", "data-key": key },
+    h("p", { class: "qtext" }, no ? h("span", { class: "qno" }, "(" + no + ")") : null, q.q),
     h("div", { class: "choices" }, order.map(i => h("button", {
       class: "choice" + (done && i === 0 ? " right" : "") + (done && i === chosen && i !== 0 ? " wrong" : ""),
       disabled: done || hold,
       onclick: () => {
         answers[key] = { i, v: ver };
+        if (key.startsWith("p:")) practiceSave();
         const stopInfo = i !== 0 ? recordWrong(qid, ver, key) : null;
+        if (i !== 0 && pm) setGate({ d: todayStr(), key, qid, v: ver, i, stage: "read", at: Date.now(), n: 0 });
         onAnswer(i === 0);
         if (i !== 0 && useTag) aiStart(key, qid, q, i, pads[key + "@" + ver]);
         syncAnswer(key, qid, q, i, ver, useTag, usePad, stopInfo); render();
+        if (i !== 0 && pm) window.scrollTo(0, 0);
       }
     }, q.c[i])))
   );
@@ -1955,11 +2018,16 @@ function questionEl(qid, no, key, onAnswer, shift) {
   if (done) {
     box.append(h("div", { class: "result" },
       h("span", { class: "mark " + (chosen === 0 ? "ok" : "ng") }, chosen === 0 ? "○" : "×"),
-      hold ? null : h("p", { class: "explain" }, q.e)));
+      hold || gate ? null : h("p", { class: "explain" }, q.e)));
+    if (gate && !hold) box.append(h("div", { class: "stop-box" },
+      h("p", { class: "stop-title" }, "解説を読んで、理由を確かめよう"),
+      h("p", { class: "stop-explain" }, "正解：" + q.c[0] + "\n\n" + q.e),
+      h("p", null, "読んだら解説をかくして、同じ問題をもう一度選びます。"),
+      h("div", { class: "row" }, waitButton("解説を読んだ", "gate-read", gate, () => { setGate(Object.assign({}, gate, { stage: "retry" })); render(); window.scrollTo(0, 0); }), diag())));
     if (chosen !== 0 && useTag) box.append(aiView(key, qid, q, chosen, pads[key + "@" + ver]));
     if (chosen !== 0 && usePad) box.append(photoBox(key, qid, q, chosen));
     if (chosen !== 0 && pm) box.append(h("div", { class: "row" }, h("p", { class: "note" }, "くわしく聞きたいときは、Manabie TUTOR の「" + manabieLens(subj) + "」レンズでこの問題を撮って質問しよう（先に自分で考えてから）。"), h("button", { class: "btn", onclick: openManabie }, "使い方")));
-    if (chosen !== 0 && !key.startsWith("t:") && !hold) box.append(h("div", { class: "row" },
+    if (chosen !== 0 && !key.startsWith("t:") && !hold && !gate) box.append(h("div", { class: "row" },
       h("button", { class: "btn", onclick: () => { delete answers[key]; delete aiRes[key]; delete photoDraft[key]; delete imgSent[key]; if (key.startsWith("p:")) practiceSave(); render(); } }, "同じ難しさの別の問題"),
       diag()));
   }
@@ -1967,7 +2035,15 @@ function questionEl(qid, no, key, onAnswer, shift) {
     h("p", { class: "stop-title" }, "いったん止まって、解き方を確かめよう"),
     h("p", null, stopMessage(subj, info.due)),
     h("p", { class: "stop-explain" }, "正解：" + q.c[0] + "\n\n" + q.e),
-    h("div", { class: "row" }, h("button", { class: "btn primary stop-read", onclick: () => { delete answers[key]; if (key.startsWith("p:")) practiceSave(); ackHold(qid); } }, "解説を読んだ（また明日やる）"), diag())));
+    h("div", { class: "row" }, waitButton("解説を読んだ（また明日やる）", "stop-read", gate, () => {
+      if (key.startsWith("p:")) { // 「まちがい」タブで読んだときも、ほかの答えを消さない
+        if (!Object.keys(answers).some(k => k.startsWith("p:"))) Object.assign(answers, practiceLoad());
+        delete answers[key]; practiceSave();
+      } else delete answers[key];
+      if (gate) setGate(null);
+      ackHold(qid);
+      if (gate) showBlock(key);
+    }), diag())));
   return usePad ? h("div", { class: "qrow" }, padFor(key + "@" + ver).el, box) : box;
 }
 
@@ -3165,6 +3241,8 @@ function viewPractice() {
   practiceDay = today;
   if (!Object.keys(answers).some(k => k.startsWith("p:"))) Object.assign(answers, practiceLoad());
   if (!pick || !UNITS[pick]) pick = w.math === "review" ? "sq" : w.math;
+  const gate = readGate();
+  if (gate) return viewReadGate(gate, "練習問題");
   const sel = h("select", { id: "unit-select", "aria-label": "単元", onchange: e => { pick = e.target.value; render(); } });
   for (const subj of Object.keys(REVIEW)) {
     const us = REVIEW[subj].filter(u => UNITS[u]);
@@ -3199,7 +3277,7 @@ function viewPractice() {
   const tried = unit.qs.filter((_, i) => answers["p:" + pick + "-" + i] != null).length;
   practiceSave();
   return [
-    h("header", { class: "head" }, h("h1", null, "練習問題"), h("p", { class: "sub" }, unit.subject + (unit.page ? "・教科書 " + unit.page + "ページ" : "") + "・全" + unit.qs.length + "問。毎日ちがう問題が出ます。選ぶとすぐに ○× と解き方が出ます。まちがえた問題は「まちがい」にたまり、次は同じ難しさの別の問題になります。")),
+    h("header", { class: "head" }, h("h1", null, "練習問題"), h("p", { class: "sub" }, unit.subject + (unit.page ? "・教科書 " + unit.page + "ページ" : "") + "・全" + unit.qs.length + "問。毎日ちがう問題が出ます。選ぶとすぐに ○× と解き方が出ます。まちがえたら、解説を読んで同じ問題をもう一度選ぶと、つづきに進めます。まちがえた問題は「まちがい」にたまり、次は同じ難しさの別の問題になります。")),
     h("div", { class: "row" }, sel, h("button", { class: "btn", onclick: () => { practiceShift++; answers = {}; practiceSave(); render(); window.scrollTo(0, 0); } }, "別の問題でやり直す")),
     missCount(pick) >= DIAG_AT && PATHS[pick] ? diagButton(pick) : null,
     PAD_SUBJECTS.includes(unit.subject) ? padBar() : null,
@@ -3211,6 +3289,8 @@ function viewPractice() {
 }
 
 function viewMistakes() {
+  const gate = readGate();
+  if (gate) return viewReadGate(gate, "まちがいノート");
   const sp = mistakeSplit(), ids = sp.open;
   const head = h("header", { class: "head" }, h("h1", null, "まちがいノート"), padBar(),
     h("p", { class: "sub" }, "まちがえた問題と、同じ難しさの別の問題が出ます。正解すると、ノートから消えます。日曜の解き直しに使います。"));
