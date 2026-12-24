@@ -474,16 +474,16 @@ const UNITS = {
     { q: "「あのとき傘を持っていけばよかった」\nI wish I (   ) an umbrella with me then.", c: ["had taken", "took", "take", "have taken"], e: "過去のことへの後悔 → I wish ＋ had ＋ 過去分詞" }
   ]},
   participle: { subject: "英語", name: "分詞構文", qs: [
-    { q: "As I didn't know where to sit, I was standing by the door.\n= (   ) where to sit, I was standing by the door.", c: ["Not knowing", "Knowing not", "Don't knowing", "Not known"], e: "接続詞と主語を消して、動詞を ing にする。否定の not は ing の前に置く" },
-    { q: "「友人たちに励まされて、私はその仕事を成し遂げることができた」\n(   ) by my friends, I was able to finish the work.", c: ["Encouraged", "Encouraging", "To encourage", "Encourage"], e: "「〜されて」と受け身の意味なので、過去分詞で始める" },
-    { q: "(   ) at the station, I called my mother.", c: ["Arriving", "Arrived", "Arrive", "To arrive"], e: "「駅に着いて」。自分がする動作なので ing" },
-    { q: "(   ) in easy English, this book is good for beginners.", c: ["Written", "Writing", "Write", "Wrote"], e: "本は「書かれる」ものなので、過去分詞 written" },
-    { q: "(   ) TV, he fell asleep.", c: ["Watching", "Watched", "Watch", "To watching"], e: "「テレビを見ながら / 見ているうちに」→ ing" },
-    { q: "Seeing the dog, the cat ran away. の意味は？", c: ["犬を見て、ネコは逃げた", "犬が見ていたので、ネコは逃げなかった", "ネコを見て、犬は逃げた", "犬を見るために、ネコは走った"], e: "主語は後ろの the cat。ネコが犬を見て、逃げた" },
-    { q: "As I was tired, I went to bed early.\n= (   ) tired, I went to bed early.", c: ["Being", "Been", "Be", "To be"], e: "was を ing にすると being" },
-    { q: "(   ) from the hill, the town looks beautiful.", c: ["Seen", "Seeing", "See", "Saw"], e: "町は丘から「見られる」ほうなので、過去分詞 seen" },
-    { q: "「その知らせを聞いて、彼女は泣き出した」\n(   ) the news, she began to cry.", c: ["Hearing", "Heard", "Hear", "To hearing"], e: "彼女が聞いた → ing" },
-    { q: "Not (   ) what to say, I kept silent.", c: ["knowing", "known", "know", "to know"], e: "Not ＋ ing で「〜しないので」" }
+    { q: "As I didn't know where to sit, I was standing by the door.\n= (   ) where to sit, I was standing by the door.", c: ["Not knowing", "Knowing not", "Don't knowing", "Not known"], e: "【手順】\n① As と I を消す（後ろの主語も I で、同じだから）\n② didn't know を「not ＋ know」に分ける\n③ know を knowing にして、not をその前に置く\n答え：Not knowing where to sit, ...（どこにすわればいいかわからなかったので）\n【注意】didn't や don't は、主語（I）といっしょに使う形。主語を消したら使えないので、Not だけにする。" },
+    { q: "「友人たちに励まされて、私はその仕事を成し遂げることができた」\n(   ) by my friends, I was able to finish the work.", c: ["Encouraged", "Encouraging", "To encourage", "Encourage"], e: "【手順】\n① コンマの後ろの主語を見る → I（私）\n② 私は「励ます」側？「励まされる」側？ → 励まされる\n③ される側なので、過去分詞 Encouraged\n【合図】by my friends（友人たちに）がある。by 〜 は「〜に…される」の目印。\n【注意】Encouraging だと「私が励まして」になり、意味が逆になる。" },
+    { q: "(   ) at the station, I called my mother.", c: ["Arriving", "Arrived", "Arrive", "To arrive"], e: "【手順】\n① コンマの後ろの主語を見る → I（私）\n② 私は駅に「着く」側？「着かれる」側？ → 着く\n③ する側なので、-ing の Arriving\n意味：駅に着いて、私は母に電話した\n【注意】Arrived は「着いた」と訳せそうだが、文の始めに動詞の過去形だけを置くことはできない。" },
+    { q: "(   ) in easy English, this book is good for beginners.", c: ["Written", "Writing", "Write", "Wrote"], e: "【手順】\n① コンマの後ろの主語を見る → this book（この本）\n② 本は「書く」側？「書かれる」側？ → 書かれる\n③ される側なので、過去分詞 Written\n意味：やさしい英語で書かれているので、この本は初心者によい\n【注意】Writing だと「本が何かを書いて」になる。Wrote は過去形で、過去分詞ではない（write - wrote - written）。" },
+    { q: "(   ) TV, he fell asleep.", c: ["Watching", "Watched", "Watch", "To watching"], e: "【手順】\n① コンマの後ろの主語を見る → he（彼）\n② 彼はテレビを「見る」側？「見られる」側？ → 見る\n③ する側なので、-ing の Watching\n意味：テレビを見ているうちに、彼はねむってしまった\n【合図】すぐ後ろに TV（テレビを）がある。「〜を」が続くときは、する側。\n【注意】Watched TV, he ... のように、過去形だけで文を始めることはできない。" },
+    { q: "Seeing the dog, the cat ran away. の意味は？", c: ["犬を見て、ネコは逃げた", "犬が見ていたので、ネコは逃げなかった", "ネコを見て、犬は逃げた", "犬を見るために、ネコは走った"], e: "【手順】\n① コンマの後ろの主語を見る → the cat（ネコ）\n② Seeing の主語も、同じ the cat。だから「見た」のはネコ\n③ 見た相手は the dog（犬を）\n答え：犬を見て、ネコは逃げた\n【注意】the dog が先に出てくるが、犬が見たのではない。-ing をするのは、いつもコンマの後ろの主語。" },
+    { q: "As I was tired, I went to bed early.\n= (   ) tired, I went to bed early.", c: ["Being", "Been", "Be", "To be"], e: "【手順】\n① As と I を消す（後ろの主語も I で、同じだから）\n② 残った was を、もとの形にもどす → be\n③ be に ing をつける → Being\n意味：つかれていたので、私は早く寝た\n【注意】been は過去分詞で、have been のように have といっしょに使う形。文の始めに Been だけは置けない。" },
+    { q: "(   ) from the hill, the town looks beautiful.", c: ["Seen", "Seeing", "See", "Saw"], e: "【手順】\n① コンマの後ろの主語を見る → the town（町）\n② 町は「見る」側？「見られる」側？ → 見られる\n③ される側なので、過去分詞 Seen\n意味：丘から見ると、町は美しく見える\n【注意】日本語は「見ると」なので Seeing を選びたくなる。でも、町は自分では何も見ない。訳し方ではなく、主語で決める（see - saw - seen）。" },
+    { q: "「その知らせを聞いて、彼女は泣き出した」\n(   ) the news, she began to cry.", c: ["Hearing", "Heard", "Hear", "To hearing"], e: "【手順】\n① コンマの後ろの主語を見る → she（彼女）\n② 彼女は知らせを「聞く」側？「聞かれる」側？ → 聞く\n③ する側なので、-ing の Hearing\n【合図】すぐ後ろに the news（知らせを）がある。「〜を」が続くときは、する側。\n【注意】日本語が「聞いて」でも Heard にしない。過去のことかどうかは、後ろの began が表している。" },
+    { q: "Not (   ) what to say, I kept silent.", c: ["knowing", "known", "know", "to know"], e: "【手順】\n① コンマの後ろの主語を見る → I（私）\n② 私は「知る」側？「知られる」側？ → 知る。だから -ing の knowing\n③ 否定なので、前に Not がついている\n意味：何と言えばいいかわからなくて、私はだまっていた\n【もとの文】As I didn't know what to say, ...\n【注意】known は「知られている」。know は原形なので、Not の後ろにそのまま置けない。Not ＋ -ing で覚えよう。" }
   ]},
   /* ---------- 期末の復習：物理（g = 9.8 m/s²） ---------- */
   phys_eq: { subject: "物理", name: "等加速度の公式", qs: [
@@ -1676,26 +1676,26 @@ const ALT_TEXT = `@set
 9¦「あのとき彼に聞けばよかった」⏎I wish I (   ) him then.¦had asked¦asked¦ask¦have asked¦過去への後悔 → I wish ＋ had ＋ 過去分詞
 9¦「あのときコートを着ていけばよかった」⏎I wish I (   ) a coat then.¦had worn¦wore¦wear¦have worn¦過去への後悔 → I wish ＋ had ＋ 過去分詞
 @participle
-0¦As I didn't have money, I couldn't buy it.⏎= (   ) money, I couldn't buy it.¦Not having¦Having not¦Don't having¦Not had¦not は ing の前に置く
-0¦As he didn't feel well, he stayed home.⏎= (   ) well, he stayed home.¦Not feeling¦Feeling not¦Didn't feeling¦Not felt¦not は ing の前に置く
-1¦「先生にほめられて、彼女はうれしかった」⏎(   ) by the teacher, she was happy.¦Praised¦Praising¦To praise¦Praise¦「〜されて」→ 過去分詞で始める
-1¦「母に助けられて、私は宿題を終えた」⏎(   ) by my mother, I finished my homework.¦Helped¦Helping¦To help¦Help¦「〜されて」→ 過去分詞で始める
-2¦(   ) home, I took off my shoes.¦Getting¦Got¦Get¦To getting¦自分がする動作 → ing
-2¦(   ) the window, he looked outside.¦Opening¦Opened¦Open¦To opening¦自分がする動作 → ing
-3¦(   ) in 1900, this house is very old.¦Built¦Building¦Build¦To build¦家は「建てられる」→ 過去分詞
-3¦(   ) by many people, this book is famous.¦Loved¦Loving¦Love¦To love¦本は「愛される」→ 過去分詞
-4¦(   ) music, she did her homework.¦Listening to¦Listened to¦Listen to¦To listening to¦「聞きながら」→ ing
-4¦(   ) along the street, I met Ken.¦Walking¦Walked¦Walk¦To walking¦「歩いているとき」→ ing
-5¦Hearing the bell, the students sat down. の意味は？¦ベルを聞いて、生徒たちはすわった¦ベルが鳴る前に、生徒たちはすわった¦生徒たちを見て、ベルが鳴った¦ベルを聞くために、生徒たちはすわった¦主語は後ろの the students
-5¦Feeling tired, he went to bed. の意味は？¦疲れを感じて、彼は寝た¦疲れるために、彼は寝た¦寝たので、彼は疲れた¦疲れていたのに、彼は寝なかった¦主語は後ろの he
-6¦As she was sick, she stayed in bed.⏎= (   ) sick, she stayed in bed.¦Being¦Been¦Be¦To be¦was を ing にすると being
-6¦As he was poor, he couldn't buy it.⏎= (   ) poor, he couldn't buy it.¦Being¦Been¦Be¦To be¦was を ing にすると being
-7¦(   ) from the plane, the island looks small.¦Seen¦Seeing¦See¦Saw¦島は「見られる」→ 過去分詞
-7¦(   ) with the other city, this city is quiet.¦Compared¦Comparing¦Compare¦To compare¦この町は「くらべられる」→ 過去分詞
-8¦「その手紙を読んで、彼は笑った」⏎(   ) the letter, he laughed.¦Reading¦Reads¦Read it¦To reading¦彼が読んだ → ing
-8¦「音を聞いて、彼は外に出た」⏎(   ) a sound, he went out.¦Hearing¦Heard¦Hear¦To hearing¦彼が聞いた → ing
-9¦Not (   ) the answer, I asked my teacher.¦knowing¦known¦know¦to know¦Not ＋ ing で「〜しないので」
-9¦Not (   ) to be late, he ran to school.¦wanting¦wanted¦want¦to want¦Not ＋ ing で「〜しないので」
+0¦As I didn't have money, I couldn't buy it.⏎= (   ) money, I couldn't buy it.¦Not having¦Having not¦Don't having¦Not had¦【手順】⏎① As と I を消す（後ろの主語も I で、同じだから）⏎② didn't have を「not ＋ have」に分ける⏎③ have を having にして、not をその前に置く⏎答え：Not having money, ...（お金がなかったので）⏎【注意】Don't having とは言わない。否定は、いつも Not ＋ -ing の順番。
+0¦As he didn't feel well, he stayed home.⏎= (   ) well, he stayed home.¦Not feeling¦Feeling not¦Didn't feeling¦Not felt¦【手順】⏎① As と he を消す（後ろの主語も he で、同じだから）⏎② didn't feel を「not ＋ feel」に分ける⏎③ feel を feeling にして、not をその前に置く⏎答え：Not feeling well, ...（気分がよくなかったので）⏎【注意】Didn't feeling とは言わない。否定は、いつも Not ＋ -ing の順番。
+1¦「先生にほめられて、彼女はうれしかった」⏎(   ) by the teacher, she was happy.¦Praised¦Praising¦To praise¦Praise¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は「ほめる」側？「ほめられる」側？ → ほめられる⏎③ される側なので、過去分詞 Praised⏎【合図】by the teacher（先生に）がある。by 〜 は「〜に…される」の目印。⏎【注意】Praising だと「彼女がほめて」になり、意味が逆になる。
+1¦「母に助けられて、私は宿題を終えた」⏎(   ) by my mother, I finished my homework.¦Helped¦Helping¦To help¦Help¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は「助ける」側？「助けられる」側？ → 助けられる⏎③ される側なので、過去分詞 Helped⏎【合図】by my mother（母に）がある。by 〜 は「〜に…される」の目印。⏎【注意】Helping だと「私が助けて」になり、意味が逆になる。
+2¦(   ) home, I took off my shoes.¦Getting¦Got¦Get¦To getting¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は家に「着く」側？「着かれる」側？ → 着く⏎③ する側なので、-ing の Getting（get home ＝ 家に着く）⏎意味：家に着いて、私はくつをぬいだ⏎【注意】文の始めに、原形の Get や過去形の Got だけを置くことはできない。
+2¦(   ) the window, he looked outside.¦Opening¦Opened¦Open¦To opening¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は窓を「開ける」側？「開けられる」側？ → 開ける⏎③ する側なので、-ing の Opening⏎意味：窓を開けて、彼は外を見た⏎【合図】すぐ後ろに the window（窓を）がある。「〜を」が続くときは、する側。⏎【注意】Open で始めると「開けなさい」という命令の文になってしまう。
+3¦(   ) in 1900, this house is very old.¦Built¦Building¦Build¦To build¦【手順】⏎① コンマの後ろの主語を見る → this house（この家）⏎② 家は「建てる」側？「建てられる」側？ → 建てられる⏎③ される側なので、過去分詞 Built⏎意味：1900年に建てられたので、この家はとても古い⏎【注意】Building だと「家が何かを建てて」になる。主語が物のときは、される側が多い（build - built - built）。
+3¦(   ) by many people, this book is famous.¦Loved¦Loving¦Love¦To love¦【手順】⏎① コンマの後ろの主語を見る → this book（この本）⏎② 本は「愛する」側？「愛される」側？ → 愛される⏎③ される側なので、過去分詞 Loved⏎意味：多くの人に愛されて、この本は有名だ⏎【合図】by many people（多くの人に）がある。by 〜 は「〜に…される」の目印。⏎【注意】Loving だと「本がだれかを愛して」になる。
+4¦(   ) music, she did her homework.¦Listening to¦Listened to¦Listen to¦To listening to¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は音楽を「聞く」側？「聞かれる」側？ → 聞く⏎③ する側なので、-ing の Listening to⏎意味：音楽を聞きながら、彼女は宿題をした⏎【合図】すぐ後ろに music（音楽を）がある。「〜を」が続くときは、する側。⏎【注意】To listening to という形はない。
+4¦(   ) along the street, I met Ken.¦Walking¦Walked¦Walk¦To walking¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は「歩く」側？「歩かれる」側？ → 歩く⏎③ する側なので、-ing の Walking⏎意味：通りを歩いているとき、私はケンに会った⏎【注意】Walked は「歩いた」と訳せそうだが、文の始めに動詞の過去形だけを置くことはできない。
+5¦Hearing the bell, the students sat down. の意味は？¦ベルを聞いて、生徒たちはすわった¦ベルが鳴る前に、生徒たちはすわった¦生徒たちを見て、ベルが鳴った¦ベルを聞くために、生徒たちはすわった¦【手順】⏎① コンマの後ろの主語を見る → the students（生徒たち）⏎② Hearing の主語も、同じ the students。だから「聞いた」のは生徒たち⏎③ 聞いたものは the bell（ベルを）⏎答え：ベルを聞いて、生徒たちはすわった⏎【注意】「〜するために」は To hear の意味。Hearing は「聞いて」。
+5¦Feeling tired, he went to bed. の意味は？¦疲れを感じて、彼は寝た¦疲れるために、彼は寝た¦寝たので、彼は疲れた¦疲れていたのに、彼は寝なかった¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② Feeling の主語も、同じ he。だから「感じた」のは彼⏎③ 感じたことは tired（つかれている）⏎答え：疲れを感じて、彼は寝た⏎【注意】「〜するために」は To feel の意味。Feeling は「感じて」。
+6¦As she was sick, she stayed in bed.⏎= (   ) sick, she stayed in bed.¦Being¦Been¦Be¦To be¦【手順】⏎① As と she を消す（後ろの主語も she で、同じだから）⏎② 残った was を、もとの形にもどす → be⏎③ be に ing をつける → Being⏎意味：病気だったので、彼女は寝ていた⏎【注意】been は過去分詞で、have been のように have といっしょに使う形。文の始めに Been だけは置けない。
+6¦As he was poor, he couldn't buy it.⏎= (   ) poor, he couldn't buy it.¦Being¦Been¦Be¦To be¦【手順】⏎① As と he を消す（後ろの主語も he で、同じだから）⏎② 残った was を、もとの形にもどす → be⏎③ be に ing をつける → Being⏎意味：まずしかったので、彼はそれを買えなかった⏎【注意】been は過去分詞で、have been のように have といっしょに使う形。文の始めに Been だけは置けない。
+7¦(   ) from the plane, the island looks small.¦Seen¦Seeing¦See¦Saw¦【手順】⏎① コンマの後ろの主語を見る → the island（島）⏎② 島は「見る」側？「見られる」側？ → 見られる⏎③ される側なので、過去分詞 Seen⏎意味：飛行機から見ると、島は小さく見える⏎【注意】日本語は「見ると」なので Seeing を選びたくなる。でも、島は自分では何も見ない。訳し方ではなく、主語で決める（see - saw - seen）。
+7¦(   ) with the other city, this city is quiet.¦Compared¦Comparing¦Compare¦To compare¦【手順】⏎① コンマの後ろの主語を見る → this city（この町）⏎② 町は「くらべる」側？「くらべられる」側？ → くらべられる⏎③ される側なので、過去分詞 Compared⏎意味：もう1つの町とくらべると、この町は静かだ⏎【注意】日本語は「くらべると」なので Comparing を選びたくなる。でも、くらべるのは人で、町ではない。Compared with 〜 の形で覚えよう。
+8¦「その手紙を読んで、彼は笑った」⏎(   ) the letter, he laughed.¦Reading¦Reads¦Read it¦To reading¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は手紙を「読む」側？「読まれる」側？ → 読む⏎③ する側なので、-ing の Reading⏎【合図】すぐ後ろに the letter（手紙を）がある。「〜を」が続くときは、する側。⏎【注意】Reads のような、主語に合わせた形では文を始められない。
+8¦「音を聞いて、彼は外に出た」⏎(   ) a sound, he went out.¦Hearing¦Heard¦Hear¦To hearing¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は音を「聞く」側？「聞かれる」側？ → 聞く⏎③ する側なので、-ing の Hearing⏎【合図】すぐ後ろに a sound（音を）がある。「〜を」が続くときは、する側。⏎【注意】日本語が「聞いて」でも Heard にしない。過去のことかどうかは、後ろの went が表している。
+9¦Not (   ) the answer, I asked my teacher.¦knowing¦known¦know¦to know¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は「知る」側？「知られる」側？ → 知る。だから -ing の knowing⏎③ 否定なので、前に Not がついている⏎意味：答えがわからなかったので、私は先生に聞いた⏎【もとの文】As I didn't know the answer, ...⏎【注意】known は「知られている」。know は原形なので、Not の後ろにそのまま置けない。Not ＋ -ing で覚えよう。
+9¦Not (   ) to be late, he ran to school.¦wanting¦wanted¦want¦to want¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は「望む」側？「望まれる」側？ → 望む。だから -ing の wanting⏎③ 否定なので、前に Not がついている⏎意味：遅刻したくなかったので、彼は学校へ走った⏎【もとの文】As he didn't want to be late, ...⏎【注意】wanted は「望まれる」。want は原形なので、Not の後ろにそのまま置けない。Not ＋ -ing で覚えよう。
 @phys_eq
 0¦初速度 v₀ の物体が、加速度 a で t 秒動いた。そのときの速度は？¦v₀ + at¦v₀t + at¦v₀ + at²¦at¦v = v₀ + at。最初の速さ v₀ を足すのを忘れない
 0¦速度が v₀ から v まで、加速度 a で変わった。かかった時間 t は？¦(v − v₀)/a¦(v + v₀)/a¦a(v − v₀)¦(v − v₀)/2a¦v = v₀ + at を t について解く
@@ -3126,7 +3126,7 @@ function viewToday() {
 
 function go(v, unit) { view = v; if (v === "today") dayOffset = 0; if (unit) pick = unit; answers = {}; render(); window.scrollTo(0, 0); }
 
-// 物理の公式・化学のイオンは、紙に書いてから練習を始める（½ や ²、＋−の数を落とさないように）
+// 物理の公式・化学のイオン・英語の分詞構文は、紙に書いてから練習を始める（½ や ²、＋−の数を落とさないように）
 const FORMULA_CARD = {
   phys_eq: { lines: ["v = v₀ + at", "x = v₀t + (1/2)at²", "v² − v₀² = 2ax"] },
   phys_fall: { lines: ["自由落下：v = gt", "自由落下：y = (1/2)gt²", "自由落下：v² = 2gy", "投げ上げ：v = v₀ − gt", "投げ上げ：y = v₀t − (1/2)gt²", "投げ上げ：v² − v₀² = −2gy"], note: "g = 9.8 m/s²。投げ上げは上向きを正にする" },
@@ -3135,7 +3135,12 @@ const FORMULA_CARD = {
     lines: ["＋1：H⁺　Na⁺　Ag⁺", "＋2：Mg²⁺　Ca²⁺　Ba²⁺　Zn²⁺　Fe²⁺　Pb²⁺", "−1：Cl⁻　OH⁻　NO₃⁻", "−2：SO₄²⁻　CO₃²⁻",
       "＋と−を合わせて 0 にする。＋2 と −2 は1対1（MgSO₄）、＋2 と −1 は1対2（CaCl₂）",
       "化学反応式は、物質を全部書く", "イオン反応式は、くっついて沈殿や水になるイオンだけを書く", "水素や酸素の気体は H₂、O₂ と書く"],
-    foot: "式ができたら、左と右で「原子の数」と「＋−の合計」が同じか確かめよう。" }
+    foot: "式ができたら、左と右で「原子の数」と「＋−の合計」が同じか確かめよう。" },
+  participle: { title: "まず、見分け方を紙に書こう", lead: "分詞構文は、この順番で決めます。見ながらでいいので、ノートに全部書いてから問題を始めます。",
+    lines: ["① コンマの後ろの主語を見る", "② その主語は「する」側？「される」側？", "③ する → -ing、される → 過去分詞",
+      "する：Running in the park, I met Tom.（私が走る）", "される：Made in Japan, this car is strong.（車は作られる）",
+      "by 〜（〜に）があれば「される」の合図", "否定は Not ＋ -ing（didn't や don't は使わない）", "was や were は Being にする"],
+    foot: "問題を解くときも、選ぶ前に「する？ される？」と声に出そう。日本語の「〜して」「〜すると」だけで決めない。" }
 };
 const LS_FORMULA = "benkyo-kid-formula-v1";
 const formulaDone = (u, d) => !!((lsGet(LS_FORMULA, {}) || {})[d] || {})[u];
