@@ -187,6 +187,11 @@ input.keep { font: inherit; color: var(--ink); background: var(--paper); border:
 }
 @media (prefers-reduced-motion: no-preference) { .choice, .btn { transition: background-color .15s, border-color .15s; } }
 .stop-box { border: 2px solid var(--pen); background: var(--pen-soft); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.side-box { background: var(--accent-soft); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.side-box p, .side-res { margin: 0; font-weight: bold; }
+.side-res { margin: 0 0 8px; }
+.side-res.ok { color: var(--ok); } .side-res.ng { color: var(--pen); }
+.formula-fig { margin: 8px 0; }
 .stop-title { font-family: var(--font-display); font-weight: 900; font-size: 1.08rem; color: var(--pen); margin: 0; }
 .stop-explain { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 1rem; color: var(--ink); white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; }
 .due-box { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -345,7 +350,7 @@ const UNITS = {
     { q: "sin 120° の値は？", c: ["√3/2", "1/2", "−√3/2", "−1/2"], e: "sin(180° − θ) = sin θ なので、sin 120° = sin 60° = √3/2" },
     { q: "cos 120° の値は？", c: ["−1/2", "1/2", "−√3/2", "√3/2"], e: "cos(180° − θ) = −cos θ なので、cos 120° = −cos 60° = −1/2。鈍角の cos はマイナス" },
     { q: "tan 135° の値は？", c: ["−1", "1", "−√3", "−1/√3"], e: "tan(180° − θ) = −tan θ なので、tan 135° = −tan 45° = −1" },
-    { q: "cos 180° の値は？", c: ["−1", "0", "1", "値はない"], e: "半径 1 の半円で、180° の点は (−1, 0)。cos は x 座標なので −1" },
+    { q: "cos 180° の値は？", c: ["−1", "0", "1", "値はない"], e: "【近道】\n① 180° の点は、左の端の (−1, 0)\n② cos は横 → −1\n答え：−1\n【注意】0 は縦の値で、sin 180° のほう。" },
     { q: "sin 150° の値は？", c: ["1/2", "−1/2", "√3/2", "−√3/2"], e: "sin 150° = sin 30° = 1/2。0° より大きく 180° より小さい角の sin は、いつもプラス" },
     { q: "sin(180° − θ) と等しいものは？（0° ≦ θ ≦ 180°）", c: ["sin θ", "−sin θ", "cos θ", "−cos θ"], e: "y 軸について対称な点になる。y 座標（sin）は変わらない" },
     { q: "cos(180° − θ) と等しいものは？（0° ≦ θ ≦ 180°）", c: ["−cos θ", "cos θ", "sin θ", "−sin θ"], e: "y 軸について対称な点になる。x 座標（cos）の符号が変わる" },
@@ -1446,13 +1451,13 @@ const ALT_TEXT = `@set
 9¦A は鋭角で cos A = 1/4 のとき、tan A は？¦√15¦√15/4¦1/√15¦4¦1/cos²A = 16 → tan²A = 15 → tan A = √15
 @trigext
 0¦sin 135° の値は？¦1/√2¦−1/√2¦1/2¦√3/2¦sin 135° = sin 45°
-0¦sin 90° の値は？¦1¦0¦−1¦1/2¦半径 1 の半円で、90° の点は (0, 1)。sin は y 座標
+0¦sin 90° の値は？¦1¦0¦−1¦1/2¦【近道】⏎① 90° の点は、てっぺんの (0, 1)⏎② sin は縦 → 1⏎答え：1⏎【注意】0 は横の値で、cos 90° のほう。
 1¦cos 135° の値は？¦−1/√2¦1/√2¦−1/2¦−√3/2¦cos 135° = −cos 45°
 1¦cos 150° の値は？¦−√3/2¦√3/2¦−1/2¦1/2¦cos 150° = −cos 30°
 2¦tan 120° の値は？¦−√3¦√3¦−1¦−1/√3¦tan 120° = −tan 60°
 2¦tan 150° の値は？¦−1/√3¦1/√3¦−√3¦−1¦tan 150° = −tan 30°
-3¦cos 90° の値は？¦0¦1¦−1¦値はない¦90° の点は (0, 1)。cos は x 座標
-3¦sin 180° の値は？¦0¦1¦−1¦値はない¦180° の点は (−1, 0)。sin は y 座標
+3¦cos 90° の値は？¦0¦1¦−1¦値はない¦【近道】⏎① 90° の点は、てっぺんの (0, 1)⏎② cos は横 → 0⏎答え：0⏎【注意】1 は縦の値で、sin 90° のほう。
+3¦sin 180° の値は？¦0¦1¦−1¦値はない¦【近道】⏎① 180° の点は、左の端の (−1, 0)⏎② sin は縦 → 0⏎答え：0⏎【注意】−1 は横の値で、cos 180° のほう。
 4¦sin 120° の値は？¦√3/2¦−√3/2¦1/2¦−1/2¦sin 120° = sin 60°
 4¦sin 135° の値は？¦1/√2¦−1/√2¦√3/2¦−1/2¦sin 135° = sin 45°
 5¦sin 160° と等しいものは？¦sin 20°¦−sin 20°¦cos 20°¦−cos 20°¦sin(180° − 20°) = sin 20°
@@ -1465,6 +1470,18 @@ const ALT_TEXT = `@set
 8¦sin θ = 1/√2 を満たす θ は？（0° ≦ θ ≦ 180°）¦45° と 135°¦45° だけ¦30° と 150°¦45° と 120°¦y 座標が 1/√2 の点は2つある
 9¦cos θ = −1/2 を満たす θ は？（0° ≦ θ ≦ 180°）¦120°¦60°¦150°¦60° と 120°¦x 座標が −1/2 の点は1つ
 9¦cos θ = −√3/2 を満たす θ は？（0° ≦ θ ≦ 180°）¦150°¦30°¦120°¦30° と 150°¦x 座標が −√3/2 の点は1つ
+3¦半径 1 の半円で、90° の点の座標は？¦(0, 1)¦(1, 0)¦(−1, 0)¦(0, 0)¦【近道】⏎① 右の端が 0°、てっぺんが 90°、左の端が 180°⏎② てっぺんは、横が 0、縦が 1⏎答え：(0, 1)⏎【コツ】だから cos 90° = 0（横）、sin 90° = 1（縦）。
+3¦半径 1 の半円で、180° の点の座標は？¦(−1, 0)¦(1, 0)¦(0, −1)¦(0, 1)¦【近道】⏎① 180° は、半円の左の端⏎② 左の端は、横が −1、縦が 0⏎答え：(−1, 0)⏎【コツ】だから cos 180° = −1（横）、sin 180° = 0（縦）。
+3¦sin 0° の値は？¦0¦1¦−1¦値はない¦【近道】⏎① 0° の点は、右の端の (1, 0)⏎② sin は縦 → 0⏎答え：0⏎【注意】1 は横の値で、cos 0° のほう。
+3¦cos 0° の値は？¦1¦0¦−1¦値はない¦【近道】⏎① 0° の点は、右の端の (1, 0)⏎② cos は横 → 1⏎答え：1⏎【注意】0 は縦の値で、sin 0° のほう。
+3¦cos θ = 0 を満たす θ は？（0° ≦ θ ≦ 180°）¦90°¦0°¦180°¦0° と 180°¦【近道】⏎① cos は横。横が 0 の点をさがす⏎② 横が 0 なのは、てっぺんの (0, 1) だけ → 90°⏎答え：90°⏎【注意】0° と 180° は、縦（sin）が 0 の点。
+3¦sin θ = 0 を満たす θ は？（0° ≦ θ ≦ 180°）¦0° と 180°¦90°¦0° だけ¦180° だけ¦【近道】⏎① sin は縦。縦が 0 の点をさがす⏎② 縦が 0 なのは、右の端 (1, 0) と左の端 (−1, 0) の2つ⏎答え：0° と 180°⏎【注意】90° は、横（cos）が 0 の点。
+2¦tan 90° の値は？¦値はない¦0¦1¦−1¦【近道】⏎① 90° の点は (0, 1)⏎② tan は 縦 ÷ 横 → 1 ÷ 0。0 でわることはできない⏎答え：値はない⏎【注意】tan 0° は 0 ÷ 1 = 0 で、値がある。
+2¦tan 180° の値は？¦0¦値はない¦−1¦1¦【近道】⏎① 180° の点は (−1, 0)⏎② tan は 縦 ÷ 横 → 0 ÷ (−1) = 0⏎答え：0⏎【注意】値がないのは、横が 0 になる 90° だけ。
+1¦cos 100° の符号は？¦マイナス¦プラス¦0 になる¦決まらない¦【近道】⏎① 100° は 90° より大きいので、点は半円の左側⏎② cos は横。左側の横はマイナス⏎答え：マイナス⏎【コツ】値がわからなくても、図で符号がわかる。
+4¦sin 100° の符号は？¦プラス¦マイナス¦0 になる¦決まらない¦【近道】⏎① 100° の点は、半円の左側⏎② sin は縦。半円は上側だけなので、縦はプラス⏎答え：プラス⏎【注意】左側でマイナスになるのは、横（cos）と tan。
+4¦半径 1 の半円の上の点で、sin θ が表すものは？¦点の縦（y 座標）¦点の横（x 座標）¦円の半径¦縦 ÷ 横¦【近道】⏎cos は横（x 座標）、sin は縦（y 座標）、tan は 縦 ÷ 横⏎答え：点の縦（y 座標）⏎【コツ】座標 (x, y) の順番は、(cos, sin) の順番と同じ。
+6¦半径 1 の半円の上の点で、cos θ が表すものは？¦点の横（x 座標）¦点の縦（y 座標）¦円の半径¦縦 ÷ 横¦【近道】⏎cos は横（x 座標）、sin は縦（y 座標）、tan は 縦 ÷ 横⏎答え：点の横（x 座標）⏎【コツ】座標 (x, y) の順番は、(cos, sin) の順番と同じ。
 @law
 0¦△ABC の外接円の半径を R とする。b / sin B と等しいものは？¦2R¦R¦R/2¦R²¦正弦定理：a / sin A = b / sin B = c / sin C = 2R
 0¦△ABC の外接円の半径 R を、a と A で表すと？¦a / (2 sin A)¦a / sin A¦2a / sin A¦a sin A¦a / sin A = 2R の両辺を 2 でわる
@@ -1696,6 +1713,36 @@ const ALT_TEXT = `@set
 8¦「音を聞いて、彼は外に出た」⏎(   ) a sound, he went out.¦Hearing¦Heard¦Hear¦To hearing¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は音を「聞く」側？「聞かれる」側？ → 聞く⏎③ する側なので、-ing の Hearing⏎【合図】すぐ後ろに a sound（音を）がある。「〜を」が続くときは、する側。⏎【注意】日本語が「聞いて」でも Heard にしない。過去のことかどうかは、後ろの went が表している。
 9¦Not (   ) the answer, I asked my teacher.¦knowing¦known¦know¦to know¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は「知る」側？「知られる」側？ → 知る。だから -ing の knowing⏎③ 否定なので、前に Not がついている⏎意味：答えがわからなかったので、私は先生に聞いた⏎【もとの文】As I didn't know the answer, ...⏎【注意】known は「知られている」。know は原形なので、Not の後ろにそのまま置けない。Not ＋ -ing で覚えよう。
 9¦Not (   ) to be late, he ran to school.¦wanting¦wanted¦want¦to want¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は「望む」側？「望まれる」側？ → 望む。だから -ing の wanting⏎③ 否定なので、前に Not がついている⏎意味：遅刻したくなかったので、彼は学校へ走った⏎【もとの文】As he didn't want to be late, ...⏎【注意】wanted は「望まれる」。want は原形なので、Not の後ろにそのまま置けない。Not ＋ -ing で覚えよう。
+1¦「医者に言われて、父はたばこをやめた」⏎(   ) by the doctor, my father stopped smoking.¦Told¦Telling¦Tell¦To tell¦【手順】⏎① コンマの後ろの主語を見る → my father（父）⏎② 父は「言う」側？「言われる」側？ → 言われる⏎③ される側なので、過去分詞 Told⏎【合図】by the doctor（医者に）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Telling the truth, she felt better.（彼女は話す側）⏎【注意】Telling だと「父が言う」側になり、意味が逆になる。
+1¦「兄に呼ばれて、私は部屋を出た」⏎(   ) by my brother, I left the room.¦Called¦Calling¦Call¦To call¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は「呼ぶ」側？「呼ばれる」側？ → 呼ばれる⏎③ される側なので、過去分詞 Called⏎【合図】by my brother（兄に）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Calling his friend, he waved his hand.（彼は呼ぶ側）⏎【注意】Calling だと「私が呼ぶ」側になり、意味が逆になる。
+1¦「父にしかられて、弟は泣いた」⏎(   ) by my father, my brother cried.¦Scolded¦Scolding¦Scold¦To scold¦【手順】⏎① コンマの後ろの主語を見る → my brother（弟）⏎② 弟は「しかる」側？「しかられる」側？ → しかられる⏎③ される側なので、過去分詞 Scolded⏎【合図】by my father（父に）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Scolding my brother, my mother left the room.（母はしかる側）⏎【注意】Scolding だと「弟がしかる」側になり、意味が逆になる。
+1¦「友だちに招待されて、私はパーティーに行った」⏎(   ) by my friend, I went to the party.¦Invited¦Inviting¦Invite¦To invite¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は「招待する」側？「招待される」側？ → 招待される⏎③ される側なので、過去分詞 Invited⏎【合図】by my friend（友だちに）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Inviting her friends, she had a party.（彼女は招待する側）⏎【注意】Inviting だと「私が招待する」側になり、意味が逆になる。
+1¦「その歌に感動して、彼女は泣いた」⏎(   ) by the song, she cried.¦Moved¦Moving¦Move¦To move¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は「感動させる」側？「感動させられる」側？ → 感動させられる⏎③ される側なので、過去分詞 Moved⏎【合図】by the song（その歌に）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Moving the desk, he found the key.（彼は動かす側）⏎【注意】move には「感動させる」の意味がある。日本語は「感動して」でも、英語では歌に「感動させられる」と考える。
+3¦(   ) by a famous doctor, this book is useful.¦Written¦Writing¦Write¦Wrote¦【手順】⏎① コンマの後ろの主語を見る → this book（この本）⏎② 本は「書く」側？「書かれる」側？ → 書かれる⏎③ される側なので、過去分詞 Written⏎意味：有名な医者に書かれたので、この本は役に立つ⏎【合図】by a famous doctor（有名な医者に）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Writing a letter, she listened to music.（彼女は書く側）⏎【注意】Writing は「する」側の形。本は、自分では「書く」ことをしない。
+3¦(   ) for many years, this bag looks old.¦Used¦Using¦Use¦To use¦【手順】⏎① コンマの後ろの主語を見る → this bag（このかばん）⏎② かばんは「使う」側？「使われる」側？ → 使われる⏎③ される側なので、過去分詞 Used⏎意味：何年も使われたので、このかばんは古く見える⏎【くらべよう】Using a computer, he made a map.（彼は使う側）⏎【注意】Using は「する」側の形。かばんは、自分では「使う」ことをしない。
+3¦(   ) in many countries, English is useful.¦Spoken¦Speaking¦Speak¦Spoke¦【手順】⏎① コンマの後ろの主語を見る → English（英語）⏎② 英語は「話す」側？「話される」側？ → 話される⏎③ される側なので、過去分詞 Spoken⏎意味：多くの国で話されているので、英語は役に立つ⏎【くらべよう】Speaking English, she walked with her friend.（彼女は話す側）⏎【注意】Speaking は「する」側の形。英語は、自分では「話す」ことをしない。
+3¦(   ) by the ball, the window needed repair.¦Broken¦Breaking¦Break¦Broke¦【手順】⏎① コンマの後ろの主語を見る → the window（窓）⏎② 窓は「割る」側？「割られる」側？ → 割られる⏎③ される側なので、過去分詞 Broken⏎意味：ボールで割られたので、窓は修理が必要だった⏎【合図】by the ball（ボールによって）がある。by 〜 は「〜に…される」の目印。⏎【くらべよう】Breaking the window, the boy said sorry.（少年は割る側）⏎【注意】Breaking は「する」側の形。窓は、自分では「割る」ことをしない。
+3¦(   ) alone in the room, the baby began to cry.¦Left¦Leaving¦Leave¦To leave¦【手順】⏎① コンマの後ろの主語を見る → the baby（赤ちゃん）⏎② 赤ちゃんは「残す」側？「残される」側？ → 残される⏎③ される側なので、過去分詞 Left⏎意味：部屋にひとりで残されて、赤ちゃんは泣き始めた⏎【くらべよう】Leaving the house, I locked the door.（私は家を出る側）⏎【注意】leave には「残す」「出る」の意味がある。赤ちゃんは、だれかに「残される」側。
+7¦(   ) from space, the earth looks blue.¦Seen¦Seeing¦See¦Saw¦【手順】⏎① コンマの後ろの主語を見る → the earth（地球）⏎② 地球は「見る」側？「見られる」側？ → 見られる⏎③ される側なので、過去分詞 Seen⏎意味：宇宙から見ると、地球は青く見える⏎【くらべよう】Seeing a police officer, the man ran away.（男は見る側）⏎【注意】日本語は「見ると」でも、地球は自分では何も見ない。訳し方ではなく、主語で決める。
+7¦(   ) with last year, this winter is warm.¦Compared¦Comparing¦Compare¦To compare¦【手順】⏎① コンマの後ろの主語を見る → this winter（この冬）⏎② 冬は「くらべる」側？「くらべられる」側？ → くらべられる⏎③ される側なので、過去分詞 Compared⏎意味：去年とくらべると、この冬は暖かい⏎【くらべよう】Comparing the two bags, she chose the red one.（彼女はくらべる側）⏎【注意】日本語は「くらべると」でも、くらべるのは人で、冬ではない。
+7¦(   ) with his brother, Tom is tall.¦Compared¦Comparing¦Compare¦To compare¦【手順】⏎① コンマの後ろの主語を見る → Tom（トム）⏎② トムは「くらべる」側？「くらべられる」側？ → くらべられる⏎③ される側なので、過去分詞 Compared⏎意味：お兄さんとくらべると、トムは背が高い⏎【くらべよう】Comparing the two bags, she chose the red one.（彼女はくらべる側）⏎【注意】主語が人でも「される」側になる。トムは、ほかの人から兄とくらべられている。
+7¦(   ) in Kyoto, this picture is beautiful.¦Taken¦Taking¦Take¦Took¦【手順】⏎① コンマの後ろの主語を見る → this picture（この写真）⏎② 写真は「とる」側？「とられる」側？ → とられる⏎③ される側なので、過去分詞 Taken⏎意味：京都でとられたこの写真は、美しい⏎【くらべよう】Taking pictures, we walked around the town.（私たちはとる側）⏎【注意】Taking は「する」側の形。写真は、自分では「とる」ことをしない。
+7¦(   ) by mountains, the village is quiet.¦Surrounded¦Surrounding¦Surround¦To surround¦【手順】⏎① コンマの後ろの主語を見る → the village（村）⏎② 村は「囲む」側？「囲まれる」側？ → 囲まれる⏎③ される側なので、過去分詞 Surrounded⏎意味：山に囲まれて、その村は静かだ⏎【合図】by mountains（山に）がある。by 〜 は「〜に…される」の目印。⏎【注意】Surrounding は「する」側の形。村は、自分では「囲む」ことをしない。
+2¦(   ) a police officer, the man ran away.¦Seeing¦Seen¦See¦Saw¦【手順】⏎① コンマの後ろの主語を見る → the man（その男）⏎② 男は警官を「見る」側？「見られる」側？ → 見る⏎③ する側なので、-ing の Seeing⏎意味：警官を見て、男は逃げた⏎【合図】すぐ後ろに a police officer（警官を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Seen from space, the earth looks blue.（地球は見られる側）⏎【注意】Seen は「される」側の形。日本語が「〜して」「〜た」でも、主語が見る側なら -ing。
+2¦(   ) the two bags, she chose the red one.¦Comparing¦Compared¦Compare¦To comparing¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は2つのかばんを「くらべる」側？「くらべられる」側？ → くらべる⏎③ する側なので、-ing の Comparing⏎意味：2つのかばんをくらべて、彼女は赤いほうを選んだ⏎【合図】すぐ後ろに the two bags（2つのかばんを）がある。「〜を」が続くときは、する側。⏎【くらべよう】Compared with last year, this winter is warm.（冬はくらべられる側）⏎【注意】Compared は「される」側の形。日本語が「〜して」「〜た」でも、主語がくらべる側なら -ing。
+2¦(   ) the window, the boy said sorry.¦Breaking¦Broken¦Break¦Broke¦【手順】⏎① コンマの後ろの主語を見る → the boy（少年）⏎② 少年は窓を「割る」側？「割られる」側？ → 割る⏎③ する側なので、-ing の Breaking⏎意味：窓を割って、少年はあやまった⏎【合図】すぐ後ろに the window（窓を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Broken by the ball, the window needed repair.（窓は割られる側）⏎【注意】Broken は「される」側の形。日本語が「〜して」「〜た」でも、主語が割る側なら -ing。
+2¦(   ) the house, I locked the door.¦Leaving¦Left¦Leave¦To leaving¦【手順】⏎① コンマの後ろの主語を見る → I（私）⏎② 私は家を「出る」側？「出られる」側？ → 出る⏎③ する側なので、-ing の Leaving⏎意味：家を出るとき、私はドアにかぎをかけた⏎【合図】すぐ後ろに the house（家を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Left alone in the room, the baby began to cry.（赤ちゃんは残される側）⏎【注意】Left は「される」側の形。日本語が「〜して」「〜た」でも、主語が出る側なら -ing。
+2¦(   ) the key, she opened the door.¦Finding¦Found¦Find¦To finding¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女はかぎを「見つける」側？「見つけられる」側？ → 見つける⏎③ する側なので、-ing の Finding⏎意味：かぎを見つけて、彼女はドアを開けた⏎【合図】すぐ後ろに the key（かぎを）がある。「〜を」が続くときは、する側。⏎【注意】Found は「される」側の形。日本語が「〜して」「〜た」でも、主語が見つける側なら -ing。
+4¦(   ) a letter, she listened to music.¦Writing¦Written¦Write¦Wrote¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は手紙を「書く」側？「書かれる」側？ → 書く⏎③ する側なので、-ing の Writing⏎意味：手紙を書きながら、彼女は音楽を聞いた⏎【合図】すぐ後ろに a letter（手紙を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Written by a famous doctor, this book is useful.（本は書かれる側）⏎【注意】Written は「される」側の形。日本語が「〜して」「〜た」でも、主語が書く側なら -ing。
+4¦(   ) a computer, he made a map.¦Using¦Used¦Use¦To using¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼はコンピューターを「使う」側？「使われる」側？ → 使う⏎③ する側なので、-ing の Using⏎意味：コンピューターを使って、彼は地図を作った⏎【合図】すぐ後ろに a computer（コンピューターを）がある。「〜を」が続くときは、する側。⏎【くらべよう】Used for many years, this bag looks old.（かばんは使われる側）⏎【注意】Used は「される」側の形。日本語が「〜して」「〜た」でも、主語が使う側なら -ing。
+4¦(   ) English, she walked with her friend.¦Speaking¦Spoken¦Speak¦Spoke¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は英語を「話す」側？「話される」側？ → 話す⏎③ する側なので、-ing の Speaking⏎意味：英語を話しながら、彼女は友だちと歩いた⏎【合図】すぐ後ろに English（英語を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Spoken in many countries, English is useful.（英語は話される側）⏎【注意】Spoken は「される」側の形。日本語が「〜して」「〜た」でも、主語が話す側なら -ing。
+4¦(   ) pictures, we walked around the town.¦Taking¦Taken¦Take¦Took¦【手順】⏎① コンマの後ろの主語を見る → we（私たち）⏎② 私たちは写真を「とる」側？「とられる」側？ → とる⏎③ する側なので、-ing の Taking⏎意味：写真をとりながら、私たちは町を歩き回った⏎【合図】すぐ後ろに pictures（写真を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Taken in Kyoto, this picture is beautiful.（写真はとられる側）⏎【注意】Taken は「される」側の形。日本語が「〜して」「〜た」でも、主語がとる側なら -ing。
+4¦(   ) a song, the girls walked home.¦Singing¦Sung¦Sing¦Sang¦【手順】⏎① コンマの後ろの主語を見る → the girls（少女たち）⏎② 少女たちは歌を「歌う」側？「歌われる」側？ → 歌う⏎③ する側なので、-ing の Singing⏎意味：歌を歌いながら、少女たちは家へ歩いた⏎【合図】すぐ後ろに a song（歌を）がある。「〜を」が続くときは、する側。⏎【注意】Sung は「される」側の形。日本語が「〜して」「〜た」でも、主語が歌う側なら -ing。
+8¦「友だちを呼んで、彼は手をふった」⏎(   ) his friend, he waved his hand.¦Calling¦Called¦Call¦To calling¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は友だちを「呼ぶ」側？「呼ばれる」側？ → 呼ぶ⏎③ する側なので、-ing の Calling⏎【合図】すぐ後ろに his friend（友だちを）がある。「〜を」が続くときは、する側。⏎【くらべよう】Called by my brother, I left the room.（私は呼ばれる側）⏎【注意】Called は「される」側の形。日本語が「〜して」「〜た」でも、主語が呼ぶ側なら -ing。
+8¦「友だちを招待して、彼女はパーティーを開いた」⏎(   ) her friends, she had a party.¦Inviting¦Invited¦Invite¦To inviting¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は友だちを「招待する」側？「招待される」側？ → 招待する⏎③ する側なので、-ing の Inviting⏎【合図】すぐ後ろに her friends（友だちを）がある。「〜を」が続くときは、する側。⏎【くらべよう】Invited by my friend, I went to the party.（私は招待される側）⏎【注意】Invited は「される」側の形。日本語が「〜して」「〜た」でも、主語が招待する側なら -ing。
+8¦「机を動かして、彼はかぎを見つけた」⏎(   ) the desk, he found the key.¦Moving¦Moved¦Move¦To moving¦【手順】⏎① コンマの後ろの主語を見る → he（彼）⏎② 彼は机を「動かす」側？「動かされる」側？ → 動かす⏎③ する側なので、-ing の Moving⏎【合図】すぐ後ろに the desk（机を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Moved by the song, she cried.（彼女は感動させられる側）⏎【注意】Moved は「される」側の形。日本語が「〜して」「〜た」でも、主語が動かす側なら -ing。
+8¦「本当のことを話して、彼女は気が楽になった」⏎(   ) the truth, she felt better.¦Telling¦Told¦Tell¦To telling¦【手順】⏎① コンマの後ろの主語を見る → she（彼女）⏎② 彼女は本当のことを「話す」側？「話される」側？ → 話す⏎③ する側なので、-ing の Telling⏎【合図】すぐ後ろに the truth（本当のことを）がある。「〜を」が続くときは、する側。⏎【くらべよう】Told by the doctor, my father stopped smoking.（父は言われる側）⏎【注意】Told は「される」側の形。日本語が「〜して」「〜た」でも、主語が話す側なら -ing。
+8¦「弟をしかって、母は部屋を出た」⏎(   ) my brother, my mother left the room.¦Scolding¦Scolded¦Scold¦To scolding¦【手順】⏎① コンマの後ろの主語を見る → my mother（母）⏎② 母は弟を「しかる」側？「しかられる」側？ → しかる⏎③ する側なので、-ing の Scolding⏎【合図】すぐ後ろに my brother（弟を）がある。「〜を」が続くときは、する側。⏎【くらべよう】Scolded by my father, my brother cried.（弟はしかられる側）⏎【注意】Scolded は「される」側の形。日本語が「〜して」「〜た」でも、主語がしかる側なら -ing。
 @phys_eq
 0¦初速度 v₀ の物体が、加速度 a で t 秒動いた。そのときの速度は？¦v₀ + at¦v₀t + at¦v₀ + at²¦at¦v = v₀ + at。最初の速さ v₀ を足すのを忘れない
 0¦速度が v₀ から v まで、加速度 a で変わった。かかった時間 t は？¦(v − v₀)/a¦(v + v₀)/a¦a(v − v₀)¦(v − v₀)/2a¦v = v₀ + at を t について解く
@@ -1979,6 +2026,26 @@ function viewReadGate(g, title) {
     h("section", { class: "sheet" }, questionEl(g.qid, "", g.key, () => {}))];
 }
 
+/* ---------- 分詞構文：答えを選ぶ前に「する／される」を選ぶ（練習問題とまちがいだけ） ---------- */
+const SIDE_Q = { participle: [1, 2, 3, 4, 7, 8] };
+let sideAns = {}; // 選んだほう（0＝する、1＝される）
+const sideKey = (key, ver) => todayStr() + "/" + key + "@" + ver;
+// 解説の手順①②から、主語と「する／される」を読む
+function sideOf(qid, q) {
+  const [u, n] = qid.split("-");
+  if (!(SIDE_Q[u] || []).includes(Number(n))) return null;
+  const s = q.e.match(/主語を見る → (.+?（.+?）)/), m = q.e.match(/「([^」]+)」側？「([^」]+)」側？ → ([^\n]+)/);
+  return s && m && (m[3] === m[1] || m[3] === m[2]) ? { subj: s[1], names: [m[1], m[2]], right: m[3] === m[1] ? 0 : 1 } : null;
+}
+function sideAsk(sd, k) {
+  return h("div", { class: "side-box" }, h("p", null, "まず、" + sd.subj + "は、どっち？"),
+    h("div", { class: "row" }, sd.names.map((t, i) => h("button", { class: "btn side-btn", onclick: () => { sideAns[k] = i; render(); } }, "「" + t + "」側"))));
+}
+function sideResult(sd, pickNo) {
+  const ok = pickNo === sd.right;
+  return h("p", { class: "side-res " + (ok ? "ok" : "ng") }, (ok ? "○ " : "× 正しくは、") + "「" + sd.names[sd.right] + "」側。" + (sd.right ? "「される」に合う形を選ぼう" : "「する」に合う形を選ぼう"));
+}
+
 function questionEl(qid, no, key, onAnswer, shift) {
   const subj = UNITS[unitOf(qid)].subject, pm = /^[pm]:/.test(key);
   const usePad = PAD_SUBJECTS.includes(subj) && pm, useTag = TAG_SUBJECTS.includes(subj) && pm;
@@ -1995,10 +2062,14 @@ function questionEl(qid, no, key, onAnswer, shift) {
   const a = gate ? { i: gate.i, v: gate.v } : answers[key], done = a != null;
   const ver = done ? a.v : hold ? lastVer() : (state.vers[qid] || 0) + (shift || 0);
   const q = getQ(qid, ver);
+  const sd = pm && !hold && !gate ? sideOf(qid, q) : null, sk = sd ? sideKey(key, ver) : "";
+  if (sd && !done && sideAns[sk] == null) return h("div", { class: "q", "data-key": key },
+    h("p", { class: "qtext" }, no ? h("span", { class: "qno" }, "(" + no + ")") : null, q.q), sideAsk(sd, sk));
   const order = shuffle(q.c.map((_, i) => i), qid + (ver ? "v" + ver : ""));
   const chosen = done ? a.i : null;
   const box = h("div", { class: "q", "data-key": key },
     h("p", { class: "qtext" }, no ? h("span", { class: "qno" }, "(" + no + ")") : null, q.q),
+    sd && sideAns[sk] != null ? sideResult(sd, sideAns[sk]) : null,
     h("div", { class: "choices" }, order.map(i => h("button", {
       class: "choice" + (done && i === 0 ? " right" : "") + (done && i === chosen && i !== 0 ? " wrong" : ""),
       disabled: done || hold,
@@ -2653,6 +2724,8 @@ function syncAnswer(key, qid, q, i, ver, useTag, usePad, stopInfo = null) {
   if (!/^[pmt]:/.test(key)) return;
   const u = unitOf(qid), t = i !== 0 && useTag !== false ? getChoiceTag(u, qid, q, i) : null;
   const payload = { ver, question: q.q, correct: q.c[0] };
+  const sd = sideOf(qid, q), sp = sd ? sideAns[sideKey(key, ver)] : null;
+  if (sp != null) payload.side = { pick: sp ? "される" : "する", ok: sp === sd.right }; // 見分けでまちがえたか、形でまちがえたか
   if (i !== 0 && stopInfo && stopInfo.missToday) { payload.missToday = stopInfo.missToday; payload.stopped = !!stopInfo.stopped; if (stopInfo.due) payload.due = stopInfo.due; }
   const eventId = enqueueEvent(key[0] === "t" ? "test" : key[0] === "m" ? "mistake" : "practice",
     { unit: u, qid, ok: i === 0, chosen: q.c[i], tagKind: t ? t.k : "", tagSkill: t ? t.s : "", payload });
@@ -3203,7 +3276,15 @@ function viewToday() {
 function go(v, unit) { view = v; if (v === "today") dayOffset = 0; if (unit) pick = unit; answers = {}; render(); window.scrollTo(0, 0); }
 
 // 物理の公式・化学のイオン・英語の分詞構文は、紙に書いてから練習を始める（½ や ²、＋−の数を落とさないように）
+const HALF_CIRCLE = '<svg viewBox="0 0 320 190" role="img" aria-label="半径1の半円。右の端が0度で (1, 0)、てっぺんが90度で (0, 1)、左の端が180度で (−1, 0)" style="width:100%;max-width:380px;display:block;margin:0 auto" font-size="13" fill="var(--ink)">' +
+  '<g fill="none" stroke="var(--ink)" stroke-width="1.5"><path d="M20 145H300M160 160V22"/><path d="M60 145A100 100 0 0 1 260 145" stroke="var(--accent)" stroke-width="3"/></g>' +
+  '<g fill="var(--pen)"><circle cx="260" cy="145" r="5"/><circle cx="160" cy="45" r="5"/><circle cx="60" cy="145" r="5"/></g>' +
+  '<g font-weight="bold"><text x="260" y="166" text-anchor="middle">0°</text><text x="260" y="183" text-anchor="middle">(1, 0)</text><text x="170" y="36">90° (0, 1)</text><text x="60" y="166" text-anchor="middle">180°</text><text x="60" y="183" text-anchor="middle">(−1, 0)</text></g>' +
+  '<text x="160" y="180" text-anchor="middle">cos は横</text><text x="152" y="100" text-anchor="end">sin は縦</text></svg>';
 const FORMULA_CARD = {
+  trigext: { title: "まず、半径1の半円をかこう", lead: "図が1つあれば、値も符号もわかります。見ながらでいいので、ノートに図と決まりを書いてから問題を始めます。", svg: HALF_CIRCLE,
+    lines: ["cos は横（x 座標）", "sin は縦（y 座標）", "tan は 縦 ÷ 横", "90° は横が 0 なので、tan 90° の値はない", "90° より大きい角は左側 → cos と tan はマイナス、sin はプラス"],
+    foot: "例：cos 90° → 90° の点は (0, 1) → 横は 0 → 答えは 0。まよったら、点の座標を書いてから選ぼう。" },
   phys_eq: { lines: ["v = v₀ + at", "x = v₀t + (1/2)at²", "v² − v₀² = 2ax"] },
   phys_fall: { lines: ["自由落下：v = gt", "自由落下：y = (1/2)gt²", "自由落下：v² = 2gy", "投げ上げ：v = v₀ − gt", "投げ上げ：y = v₀t − (1/2)gt²", "投げ上げ：v² − v₀² = −2gy"], note: "g = 9.8 m/s²。投げ上げは上向きを正にする" },
   phys_graph: { lines: ["v-t図の傾き ＝ 加速度", "v-t図の面積 ＝ 変位", "a-t図の面積 ＝ 速度の変化", "x-t図の傾き ＝ 速度"] },
@@ -3225,6 +3306,7 @@ function formulaCard(u, d) {
   return h("section", { class: "sheet formula-card" },
     h("h2", null, c.title || "まず、公式を紙に書こう"),
     h("p", null, c.lead || "この単元で使う公式です。見ながらでいいので、ノートに全部書いてから問題を始めます。"),
+    c.svg ? (() => { const f = h("div", { class: "formula-fig" }); f.innerHTML = c.svg; return f; })() : null,
     h("ul", null, c.lines.map(t => h("li", { class: "formula" }, t))),
     c.note ? h("p", { class: "sub" }, c.note) : null,
     h("p", { class: "sub" }, c.foot || "(1/2) の「1/2」と、v² の「²」を落とさないように。"),
