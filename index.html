@@ -997,6 +997,16 @@ const mathUnits = w => [w.math].concat(w.book || []); // book は教科書（深
 const mathNames = w => mathUnits(w).map(unitName).join("・");
 const engNames = w => w.eng.map(unitName).join("・");
 
+/* ---------- 冬休み：学校の課題を中心にするので、タスクを3つにしぼる（土曜の塾の日は英単語だけのまま） ---------- */
+const WINTER = { start: "2026-12-28", end: "2027-01-07", extra: ["participle", "trigext"],
+  steps: [["2027-01-03", "今日やる所を先に決めて進める。まちがえた問題と、答えを見た問題に印をつける"],
+    ["2027-01-05", "印をつけた問題だけを、何も見ずに解き直す（1周目が残っていたら、先に終わらせる）"],
+    ["2027-01-07", "まだできない問題をもう1回。英語と理科の覚えるところも見直す"]] };
+const isWinter = d => d >= WINTER.start && d <= WINTER.end;
+const winterTasks = d => [
+  { id: "homework", name: "学校の課題", detail: WINTER.steps.find(([end]) => d <= end)[1] },
+  { id: "redo", name: "まちがい直し", min: 5, detail: "「まちがい」タブに出ている問題を解く。1問もなければ、そのままチェックしてOK" }];
+
 /* ---------- 毎日のタスク ---------- */
 function tasksFor(dateStr) {
   const w = WEEKS[weekIndex(dateStr)];
@@ -1005,6 +1015,7 @@ function tasksFor(dateStr) {
   const word = { id: "word", name: "英単語", min: 10, detail: "「英単語」タブで10個ほど。1秒チェック → 4択テスト（速読英単語 入門編）" };
   const gram = { id: "gram", name: "英文法", min: 20, detail: "逆算30日問題集を1DAY分（または学校ワーク）。意識する単元：" + eng };
   if (dow === 6) return [word];
+  if (isWinter(dateStr)) return [word].concat(winterTasks(dateStr), spotOf(dateStr));
   if (dow === 0) return [word, gram,
     { id: "redo", name: "数学 解き直し", min: 15, detail: (examOf(w, dateStr) ? "1週間でまちがえた問題（数学・理科・英語）を解き直す（「まちがい」タブも使う）" : "1週間でまちがえた問題を解き直す（「まちがい」タブも使う）") + "（今日2回まちがえて明日回しになった問題は、明日でOK）" },
     { id: "test", name: "数学 確認テスト", min: 15, detail: "その週の単元から5問。下のボタンから始める" }].concat(spotOf(dateStr));
@@ -3230,7 +3241,16 @@ function viewToday() {
       h("button", { class: "btn", disabled: day <= FIRST_DAY, onclick: () => { dayOffset--; render(); } }, "◀ 前の日"),
       dayOffset ? h("button", { class: "btn", onclick: () => { dayOffset = 0; render(); } }, "今日にもどる") : null,
       h("button", { class: "btn", disabled: dayOffset >= 0, onclick: () => { dayOffset++; render(); } }, "次の日 ▶")));
-  el.push(h("section", { class: "sheet" },
+  const winter = isWinter(day);
+  if (winter) el.push(h("section", { class: "sheet winter" }, h("h2", null, "冬休みは、学校の課題が中心"),
+    h("p", null, "アプリは、英単語とまちがい直しの15分くらいで大丈夫。課題は、自分だけで解けるようになったら完成です。"),
+    h("p", null, "時間に余裕のある日は、午前中に課題を進めよう。"),
+    h("div", { class: "row" },
+      h("button", { class: "btn primary", onclick: () => go("words") }, "英単語"),
+      h("button", { class: "btn primary", onclick: () => go("mistakes") }, "まちがい直し")),
+    h("p", { class: "note" }, "もっとやりたいとき"),
+    h("div", { class: "row" }, WINTER.extra.map(u => h("button", { class: "btn", onclick: () => go("practice", u) }, UNITS[u].name)))));
+  else el.push(h("section", { class: "sheet" },
     h("div", { class: "units" },
       h("div", { class: "unit" }, h("span", { class: "label" }, "今週の数学"), h("strong", null, mathNames(w))),
       h("div", { class: "unit" }, h("span", { class: "label" }, "今週の英文法"), h("strong", null, engNames(w)))),
@@ -3243,7 +3263,7 @@ function viewToday() {
   spotOf(day).forEach(t => el.push(h("section", { class: "sheet spot" }, h("h2", null, (dayOffset ? "この日" : "今日") + "の課題：" + t.name + "（" + t.min + "分）"), h("p", null, t.detail),
     h("div", { class: "row" }, t.units.map(u => h("button", { class: "btn primary spot-btn", onclick: () => go("practice", u) }, UNITS[u].name))))));
   el.push(diagNotice());
-  const isSun = parse(day).getDay() === 0;
+  const isSun = parse(day).getDay() === 0 && !winter; // 冬休みは確認テストもお休み
   const testDone = state.tests[w.start];
   // 日曜は上のほうに確認テストの枠を出す（点数を記録したら結果を出す）
   if (isSun) el.push(testDone
@@ -3263,7 +3283,7 @@ function viewToday() {
     list.append(h("div", { class: "task" + (checks[t.id] ? " done" : "") },
       h("input", { type: "checkbox", id, checked: !!checks[t.id], onchange }),
       h("label", { for: id },
-        h("span", null, h("span", { class: "name" }, t.name), h("span", { class: "min" }, t.min + "分")),
+        h("span", null, h("span", { class: "name" }, t.name), t.min ? h("span", { class: "min" }, t.min + "分") : null),
         h("span", { class: "detail" }, t.id === "test" && !testDone ? "その週の単元から5問。上の「確認テストを始める」（またはこのチェック）で始まり、点数を記録するとチェックが付きます" : t.detail))));
   });
   if (parse(day).getDay() === 6) list.append(h("p", { class: "note" }, "土曜日は塾の日です。家の数学はお休みして、塾の宿題を優先します。"));
